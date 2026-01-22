@@ -1,8 +1,26 @@
+import { useUser } from "../../context/UserContext.jsx";
+import StudentLibraryPage from "./StudentLibraryPage.jsx";
+import ParentLibraryPage from "./ParentLibraryPage.jsx";
+
+
+
+
 export default function Library() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold">Library</h1>
-      <p className="text-gray-500">Manage library records here.</p>
-    </div>
-  );
+
+  const {user,loading}=useUser();
+
+  switch(user.role){
+  
+      case "TEACHER":
+        return <TeacherLibrary/>;
+  
+      case "STUDENT":
+        return <StudentLibraryPage/>;
+  
+      // case "PARENT":
+      //   return <ParentLibrary/>;
+
+
+  
+}
 }

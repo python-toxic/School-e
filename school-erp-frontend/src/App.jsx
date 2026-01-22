@@ -46,7 +46,7 @@ export default function App() {
             <Route path="homework" element={<Homewrok/>}/>
             <Route path="/hostel" element={<Hostel/>}/>
             <Route path="/inventory" element={<Inventory/>}/>
-            <Route path="/library" elements={<Library/>}/>
+            <Route path="/library" element={<Library/>}/>
             <Route path="/transport" element={<Transport/>}/>
 
             <Route path="/fees" element={<Fees />} />
