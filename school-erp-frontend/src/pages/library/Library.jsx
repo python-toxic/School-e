@@ -1,6 +1,7 @@
 import { useUser } from "../../context/UserContext.jsx";
 import StudentLibraryPage from "./StudentLibraryPage.jsx";
 import ParentLibraryPage from "./ParentLibraryPage.jsx";
+import TeacherLibraryPage from "./TeacherLibraryPage.jsx";
 
 
 
@@ -12,13 +13,13 @@ export default function Library() {
   switch(user.role){
   
       case "TEACHER":
-        return <TeacherLibrary/>;
+        return <TeacherLibraryPage/>;
   
       case "STUDENT":
         return <StudentLibraryPage/>;
   
-      // case "PARENT":
-      //   return <ParentLibrary/>;
+      case "PARENT":
+        return <ParentLibraryPage/>;
 
 
   

@@ -1,20 +1,18 @@
 import { useUser } from "../context/UserContext";
 
-// ===== Academics =====
+
 import * as studentAcademics from "../services/Students/academics.service.js";
 import * as teacherAcademics from "../services/Teachers/academics.service.js";
 import * as parentAcademics from "../services/Parents/academics.service.js";
 import * as adminAcademics from "../services/Admin/academics.service.js";
 
-// ===== Attendance =====
+
 import * as studentAttendance from "../services/Students/attendance.service.js";
 
-// ===== Homework =====
+
 import * as studentHomework from "../services/Students/homework.service.js";
 
-// -----------------------------------
-// Academics
-// -----------------------------------
+
 export const useAcademicsService = () => {
   const { user } = useUser();
 
@@ -34,9 +32,7 @@ export const useAcademicsService = () => {
   }
 };
 
-// -----------------------------------
-// Attendance
-// -----------------------------------
+
 export const useAttendanceService = () => {
   const { user } = useUser();
 
@@ -46,13 +42,11 @@ export const useAttendanceService = () => {
     case "STUDENT":
       return studentAttendance;
     default:
-      return studentAttendance; // teacher/admin later
+      return studentAttendance; 
   }
 };
 
-// -----------------------------------
-// Homework
-// -----------------------------------
+
 export const useHomeworkService = () => {
   const { user } = useUser();
 
@@ -62,6 +56,6 @@ export const useHomeworkService = () => {
     case "STUDENT":
       return studentHomework;
     default:
-      return studentHomework; // teacher/admin later
+      return studentHomework; 
   }
 };

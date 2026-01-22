@@ -157,7 +157,8 @@ export const menuItems = [
       ROLES.SUPER_ADMIN,
       ROLES.ADMIN,
       ROLES.STUDENT,
-      ROLES.PARENT
+      ROLES.PARENT,
+      ROLES.TEACHER
     ]
   },
 
