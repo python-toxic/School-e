@@ -7,21 +7,38 @@ export default function AddHomeworkForm({ onAdd }) {
     title: "",
     description: "",
     dueDate: "",
+    attachments: [],
   });
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const handleFileChange = (e) => {
+    const files = Array.from(e.target.files).map((file) => ({
+      name: file.name,
+      type: file.type,
+      url: URL.createObjectURL(file), 
+    }));
+
+    setForm((prev) => ({
+      ...prev,
+      attachments: files,
+    }));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onAdd(form);
+
+    
     setForm({
       className: "",
       subject: "",
       title: "",
       description: "",
       dueDate: "",
+      attachments: [],
     });
   };
 
@@ -75,6 +92,35 @@ export default function AddHomeworkForm({ onAdd }) {
         className="input"
         required
       />
+
+      
+      <div>
+        <label className="block text-sm font-medium mb-1">
+          Attach Files (PDF, DOC, Images)
+        </label>
+        <input
+          type="file"
+          multiple
+          accept=".pdf,.doc,.docx,image/*"
+          onChange={handleFileChange}
+          className="input"
+        />
+      </div>
+
+      
+      {form.attachments.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm font-medium">Selected Files:</p>
+          <ul className="text-sm space-y-1">
+            {form.attachments.map((file, index) => (
+              <li key={index} className="flex items-center gap-2">
+                {file.type.startsWith("image") ? "🖼️" : "📄"}
+                {file.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <button
         type="submit"
