@@ -26,6 +26,7 @@ import Settings from "./pages/super-admin/Settings";
 import Hostel from "./pages/hostel/Hostel";
 import Overview from "./pages/super-admin/Overview";
 import Admin from "./pages/super-admin/Admin";
+import MarksEntryPage from "./pages/examination/MarksEntryPage";
 
 export default function App() {
   return (
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="/academics" element={<Academics/>}/>
             <Route path="/students" element={<Students />} />
             <Route path="/examination" element={<Examination/>}/>
+            <Route path="/teacher/examinations/:examId/marks" element={<MarksEntryPage/>}/>
             <Route path="homework" element={<Homewrok/>}/>
             <Route path="/hostel" element={<Hostel/>}/>
             <Route path="/inventory" element={<Inventory/>}/>

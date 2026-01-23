@@ -2,8 +2,11 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.jsx";
 import { Button } from "../../components/ui/button.jsx";
 import { Input } from "../../components/ui/input.jsx";
+import { useNavigate } from "react-router-dom";
+
 
 export default function TeacherExaminationPage() {
+    const navigate=useNavigate();
   const [exams, setExams] = useState([
     {
       id: 1,
