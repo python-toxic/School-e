@@ -57,14 +57,14 @@ export default function StudentTransportPage() {
           <div>
             <p className="font-medium">Driver</p>
             <p>{transportData.driver.name}</p>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground" style={{textDecoration:"underline",color:"blue"}}>
               📞 {transportData.driver.phone}
             </p>
           </div>
           <div>
             <p className="font-medium">Conductor</p>
             <p>{transportData.conductor.name}</p>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground" style={{textDecoration:"underline",color:"blue"}}>
               📞 {transportData.conductor.phone}
             </p>
           </div>

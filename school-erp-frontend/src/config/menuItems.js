@@ -117,6 +117,7 @@ export const menuItems = [
       ROLES.ADMIN,
       ROLES.TEACHER,
       ROLES.STUDENT,
+      ROLES.PARENT
       
     ]
   },
@@ -166,7 +167,7 @@ export const menuItems = [
       ROLES.SUPER_ADMIN,
       ROLES.ADMIN,
       ROLES.STUDENT,
-      ROLES.PARENT,
+      
       ROLES.TEACHER
     ]
   },
@@ -190,7 +191,8 @@ export const menuItems = [
     roles: [
       ROLES.SUPER_ADMIN,
       ROLES.ADMIN,
-      ROLES.STUDENT
+      ROLES.STUDENT,
+      ROLES.PARENT
     ]
   },
 
