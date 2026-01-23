@@ -14,56 +14,71 @@ export default function ParentFeePaymentPage() {
 
   return (
     <div className="space-y-6 p-4">
-     
-      <Card>
+      {/* Academic Year */}
+      <div>
         <CardContent className="pt-6">
           <label className="text-sm font-medium">Academic Year</label>
-          <select className="mt-2 w-full border rounded-md p-2">
+          <select
+            className="mt-2 border rounded-md p-2"
+            style={{ width: "300px" }}
+          >
             <option>2025-26</option>
             <option>2024-25</option>
             <option>2023-24</option>
             <option>2022-23</option>
           </select>
         </CardContent>
-      </Card>
+      </div>
 
-      
+      {/* Fee Details */}
       <Card>
         <CardHeader>
           <CardTitle>Fee Details</CardTitle>
         </CardHeader>
-        <CardContent>
-          <table className="w-full text-sm border">
-            <thead className="bg-orange-300">
-              <tr>
-                <th className="p-2 text-left">Sr No</th>
-                <th className="p-2 text-left">Fee Type</th>
-                <th className="p-2 text-right">Allocated Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-t">
-                <td className="p-2">1</td>
-                <td className="p-2">Tuition Fees</td>
-                <td className="p-2 text-right">45,000.00</td>
-              </tr>
-              <tr className="border-t bg-orange-100">
-                <td className="p-2">2</td>
-                <td className="p-2">Development Fees</td>
-                <td className="p-2 text-right">13,500.00</td>
-              </tr>
-            </tbody>
-          </table>
 
-          <div className="mt-4 space-y-2 text-sm">
-            <Summary label="Total Payable Amount" value={totalPayable} />
-            <Summary label="Paid Amount" value={paidAmount} />
-            <Summary label="Pending Amount" value={pendingAmount} />
+        <CardContent>
+          {/* 🔥 FIXED LAYOUT */}
+          <div className="flex flex-col md:flex-row gap-6 items-start">
+            {/* Left: Fee Table */}
+            <table
+              className="text-sm border"
+              style={{ width: "400px" }}
+            >
+              <thead className="bg-orange-300">
+                <tr>
+                  <th className="p-2 text-left">Sr No</th>
+                  <th className="p-2 text-left">Fee Type</th>
+                  <th className="p-2 text-right">Allocated Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t">
+                  <td className="p-2">1</td>
+                  <td className="p-2">Tuition Fees</td>
+                  <td className="p-2 text-right">45,000.00</td>
+                </tr>
+                <tr className="border-t bg-orange-100">
+                  <td className="p-2">2</td>
+                  <td className="p-2">Development Fees</td>
+                  <td className="p-2 text-right">13,500.00</td>
+                </tr>
+              </tbody>
+            </table>
+
+            {/* Right: Summary Boxes */}
+            <div
+              className="space-y-2 text-sm"
+              style={{ width: "400px",marginLeft:"80px",paddingBottom:"50px"}}
+            >
+              <Summary label="Total Payable Amount" value={totalPayable} />
+              <Summary label="Paid Amount" value={paidAmount} />
+              <Summary label="Pending Amount" value={pendingAmount} />
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      
+      {/* Payment Gateway */}
       <Card>
         <CardHeader>
           <CardTitle>Payment Gateway</CardTitle>
@@ -83,11 +98,12 @@ export default function ParentFeePaymentPage() {
         </CardContent>
       </Card>
 
-      
+      {/* Make Payment */}
       <Card>
         <CardHeader>
           <CardTitle>Make Payment</CardTitle>
         </CardHeader>
+
         <CardContent className="grid md:grid-cols-2 gap-6">
           <div className="space-y-4">
             <Input
@@ -96,18 +112,15 @@ export default function ParentFeePaymentPage() {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
             />
+
             <Button
               disabled={!accepted || amount <= 0}
-              className="w-full"
-              style={
-                {
-                    border:"1px solid skyblue",
-                    borderRadius:"5px",
-                    width:"80px"
-                }
-              }
-              onClick={()=>alert(`Paid ${amount} successfully`)}
-
+              style={{
+                border: "1px solid skyblue",
+                borderRadius: "5px",
+                width: "80px",
+              }}
+              onClick={() => alert(`Paid ${amount} successfully`)}
             >
               Pay
             </Button>
@@ -134,7 +147,7 @@ export default function ParentFeePaymentPage() {
         </CardContent>
       </Card>
 
-     
+      {/* Transactions */}
       <Card>
         <CardHeader>
           <CardTitle>Transactions</CardTitle>
@@ -150,7 +163,7 @@ export default function ParentFeePaymentPage() {
               </tr>
             </thead>
             <tbody>
-              <tr className="border-t" style={{textAlign:"center"}}>
+              <tr className="border-t text-center">
                 <td className="p-2">226329</td>
                 <td className="p-2">30-06-2025</td>
                 <td className="p-2">58,500.00</td>
@@ -166,24 +179,12 @@ export default function ParentFeePaymentPage() {
   );
 }
 
+
 function Summary({ label, value }) {
   return (
-    <div className="flex justify-between bg-orange-300 p-2 rounded text-sm">
+    <div className=" hookup flex justify-between bg-orange-300 p-2 rounded text-sm">
       <span className="font-medium">{label}</span>
       <span>{value.toLocaleString("en-IN")}.00</span>
     </div>
   );
 }
-
-const th = {
-  border: "1px solid #ddd",
-  padding: "12px",
-  backgroundColor: "#f9fafb",
-  textAlign: "center",
-};
-
-const td = {
-  border: "1px solid #ddd",
-  padding: "10px",
-  textAlign: "center",
-};
