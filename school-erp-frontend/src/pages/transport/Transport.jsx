@@ -1,5 +1,6 @@
 import {useUser} from "../../context/UserContext.jsx";
 import StudentTransportPage from "./StudentTransportPage.jsx";
+import ParentTransportPage from "./ParentTransportPage.jsx";
 
 
 export default function Transport() {
@@ -7,6 +8,9 @@ export default function Transport() {
 
   switch(user.role){
     case "STUDENT":
-      return <StudentTransportPage/>
+      return <StudentTransportPage/>;
+
+    case "PARENT":
+      return <ParentTransportPage/>
   }
 }

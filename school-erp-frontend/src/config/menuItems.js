@@ -95,7 +95,16 @@ export const menuItems = [
     icon: DollarSign,
     roles: [
       ROLES.SUPER_ADMIN,
-      ROLES.ADMIN
+      ROLES.ADMIN,
+      
+    ]
+  },
+  {
+    id:"fees",
+    label:"Fees Payment",
+    icon:DollarSign,
+    roles:[
+      ROLES.PARENT
     ]
   },
 
@@ -108,7 +117,7 @@ export const menuItems = [
       ROLES.ADMIN,
       ROLES.TEACHER,
       ROLES.STUDENT,
-      ROLES.PARENT
+      
     ]
   },
 

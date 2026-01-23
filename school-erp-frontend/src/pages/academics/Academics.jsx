@@ -11,7 +11,7 @@ export default function Academics() {
   const academicsService = useAcademicsService();
 
   const [timetable, setTimetable] = useState([]);
-  const [mode, setMode] = useState("VIEW"); // VIEW | EDIT
+  const [mode, setMode] = useState("VIEW"); 
 
   useEffect(() => {
     if (user.role === "STUDENT" || user.role === "TEACHER") {
@@ -23,7 +23,7 @@ export default function Academics() {
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">Academics</h2>
 
-      {/* 🔹 ADMIN MODE SWITCH */}
+      
       {user.role === "ADMIN" && (
         <div className="flex gap-2">
           <button
@@ -46,17 +46,17 @@ export default function Academics() {
         </div>
       )}
 
-      {/* 🔹 ADMIN VIEW MODE */}
+      
       {user.role === "ADMIN" && mode === "VIEW" && (
         <AdminAcademicsControls setTimetable={setTimetable} />
       )}
 
-      {/* 🔹 ADMIN EDIT MODE */}
+      
       {user.role === "ADMIN" && mode === "EDIT" && (
         <AdminTimetableEditor />
       )}
 
-      {/* 🔹 TIMETABLE DISPLAY */}
+      
       {timetable.length > 0 && mode === "VIEW" && (
         <WeeklyTimetable
           timetable={timetable}

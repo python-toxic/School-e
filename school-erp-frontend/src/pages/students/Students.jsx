@@ -69,7 +69,7 @@ export default function StudentsPage() {
   );
 }
 
-/* styles */
+
 const th = {
   border: "1px solid #ddd",
   padding: "12px",

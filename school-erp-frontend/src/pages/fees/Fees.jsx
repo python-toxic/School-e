@@ -1,8 +1,12 @@
+import { useUser } from "../../context/UserContext";
+import ParentFeePaymentPage from "./ParentFeePage";
+
+
 export default function Fees() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold">Fees</h1>
-      <p className="text-gray-500">Manage Fee records here.</p>
-    </div>
-  );
+  const { user } = useUser();
+  
+  switch(user.role){
+    case "PARENT":
+      return<ParentFeePaymentPage/>
+  }
 }
