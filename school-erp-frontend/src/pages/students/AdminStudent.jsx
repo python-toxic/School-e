@@ -8,12 +8,15 @@ export default function AdminStudents() {
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
 
-  const filteredStudents = studentsData.filter((student) => {
-    return (
-      (selectedClass ? student.class === selectedClass : true) &&
-      (selectedSection ? student.section === selectedSection : true)
-    );
-  });
+  const showStudents = selectedClass && selectedSection;
+
+  const divisionStudents = showStudents
+    ? studentsData.filter(
+        (student) =>
+          student.class === selectedClass &&
+          student.section === selectedSection
+      )
+    : [];
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
@@ -21,21 +24,20 @@ export default function AdminStudents() {
         Student Management
       </h1>
 
-      {/* Filters + New Admission */}
-      <div className="flex flex-wrap gap-4 items-center mb-6">
-        <div  style={{width:"150px"}}>
-        <Select value={selectedClass} onValueChange={setSelectedClass} >
-          <SelectItem value="9">Class 9</SelectItem>
-          <SelectItem value="10">Class 10</SelectItem>
-        </Select>
+      {/* Class & Section Selection */}
+      <div className="flex gap-4 items-center mb-6">
+        <div style={{ width: "150px" }}>
+          <Select value={selectedClass} onValueChange={setSelectedClass}>
+            <SelectItem value="9">Class 9</SelectItem>
+            <SelectItem value="10">Class 10</SelectItem>
+          </Select>
         </div>
 
-        <div style={{width:"150px"}}>
-
-        <Select value={selectedSection} onValueChange={setSelectedSection}>
-          <SelectItem value="A">Section A</SelectItem>
-          <SelectItem value="B">Section B</SelectItem>
-        </Select>
+        <div style={{ width: "150px" }}>
+          <Select value={selectedSection} onValueChange={setSelectedSection}>
+            <SelectItem value="A">Section A</SelectItem>
+            <SelectItem value="B">Section B</SelectItem>
+          </Select>
         </div>
 
         <button
@@ -46,41 +48,46 @@ export default function AdminStudents() {
         </button>
       </div>
 
+      {/* Division Heading */}
+      {showStudents && (
+        <h2 className="text-lg font-semibold mb-3">
+          Students of Class {selectedClass} – Section {selectedSection}
+        </h2>
+      )}
+
       {/* Students List */}
       <div className="bg-white rounded-2xl shadow overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-100 text-left">
-            <tr>
-              <th className="p-3">Roll No</th>
-              <th className="p-3">Name</th>
-              <th className="p-3">Class</th>
-              <th className="p-3">Section</th>
-              <th className="p-3">Parent</th>
-            </tr>
-          </thead>
+        {!showStudents ? (
+          <div className="p-6 text-center text-gray-500">
+            Please select Class and Section to view students
+          </div>
+        ) : divisionStudents.length > 0 ? (
+          <table className="w-full text-sm">
+            <thead className="bg-gray-100 text-left">
+              <tr>
+                <th className="p-3">Roll No</th>
+                <th className="p-3">Name</th>
+                <th className="p-3">Parent</th>
+              </tr>
+            </thead>
 
-          <tbody>
-            {filteredStudents.length > 0 ? (
-              filteredStudents.map((student) => (
+            <tbody>
+              {divisionStudents.map((student) => (
                 <tr key={student.id} className="border-t">
                   <td className="p-3">{student.roll}</td>
                   <td className="p-3 font-medium">
                     {student.name}
                   </td>
-                  <td className="p-3">{student.class}</td>
-                  <td className="p-3">{student.section}</td>
                   <td className="p-3">{student.parent}</td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="5" className="p-4 text-center text-gray-500">
-                  No students found
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="p-6 text-center text-gray-500">
+            No students found in this division
+          </div>
+        )}
       </div>
     </div>
   );
