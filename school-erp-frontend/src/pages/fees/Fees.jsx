@@ -1,5 +1,6 @@
 import { useUser } from "../../context/UserContext";
 import ParentFeePaymentPage from "./ParentFeePage";
+import AdminFeePage from "./AdminFeePage";
 
 
 export default function Fees() {
@@ -7,6 +8,9 @@ export default function Fees() {
   
   switch(user.role){
     case "PARENT":
-      return<ParentFeePaymentPage/>
+      return<ParentFeePaymentPage/>;
+
+    case "ADMIN":
+      return  <AdminFeePage/>
   }
 }

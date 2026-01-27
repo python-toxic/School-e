@@ -42,7 +42,7 @@ export default function AdminStudents() {
 
         <button
           onClick={() => navigate("/admin/admission")}
-          className="ml-auto bg-green-600 text-white px-5 py-2 rounded-xl hover:bg-green-700"
+          className="ml-auto bg-blue-600 text-white px-5 py-2 rounded-xl hover:bg-blue-700"
         >
           + New Admission
         </button>
