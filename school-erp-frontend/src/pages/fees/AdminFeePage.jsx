@@ -19,7 +19,7 @@ export default function AdminFeePage() {
           student.section === selectedSection
       )
       .filter((student)=>{
-        `${student.name} ${student.roll} ${student.parent} ${student.contact_No}`
+        return `${student.name} ${student.roll} ${student.parent} ${student.contact_No}`
         .toLowerCase()
         .includes(searchTerm.toLowerCase())
       })
@@ -60,13 +60,7 @@ export default function AdminFeePage() {
              onChange={(e) => setSearchTerm(e.target.value)}
              className="w-full md:w-1/2 px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
              />
-             <button 
-                 className="ml-auto bg-blue-600 text-white px-5 py-2 rounded-xl hover:bg-blue-700"
-                 style={{marginLeft:"10px"}}
-            >
-
-                Search
-             </button>
+             
           </div>
         )}
 
@@ -107,9 +101,9 @@ export default function AdminFeePage() {
                   </td>
                   <td className="p-3">{student.parent}</td>
                   <td className="p-3">{student.contact_No}</td>
-                  <td className="p-3">{student.pending_fee}</td>
-                  <td className="p-3">{student.fees_paid}</td>
-                  <td className="p-3">{student.total_fees}</td>
+                  <td className="p-3 text-red-600">{student.pending_fee}</td>
+                  <td className="p-3 text-green-600">{student.fees_paid}</td>
+                  <td className="p-3 text-blue-600 ">{student.total_fees}</td>
                 </tr>
               ))}
             </tbody>
