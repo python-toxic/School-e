@@ -5,70 +5,26 @@ import { useAcademicsService } from "../../hooks/useRoleServices.js";
 import WeeklyTimetable from "../../components/Academics/WeeklyTimetable.jsx";
 import AdminAcademicsControls from "../../components/Academics/AdminAcademicsControls.jsx";
 import AdminTimetableEditor from "../../components/Academics/AdminTimetableEditor.jsx";
+import StudentAcademics from "./StudentAcademics.jsx";
+import TeacherAcademics from "./TeacherAcademics.jsx";
+import AdminAcademics from "./AdminAcademics.jsx";
 
 export default function Academics() {
-  const { user } = useUser();
-  const academicsService = useAcademicsService();
 
-  const [timetable, setTimetable] = useState([]);
-  const [mode, setMode] = useState("VIEW"); 
+  const {user,loading}=useUser();
 
-  useEffect(() => {
-    if (user.role === "STUDENT" || user.role === "TEACHER") {
-      academicsService.getTimetable().then(setTimetable);
-    }
-  }, [user.role]);
+  switch(user.role){
+    case "ADMIN":
+      return <AdminAcademics/>;
 
-  return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold">Academics</h2>
+    case "TEACHER":
+      return <TeacherAcademics/>;
 
-      
-      {user.role === "ADMIN" && (
-        <div className="flex gap-2">
-          <button
-            onClick={() => setMode("VIEW")}
-            className={`px-4 py-2 rounded ${
-              mode === "VIEW" ? "bg-blue-600 text-white" : "bg-gray-100"
-            }`}
-          >
-            View Timetable
-          </button>
+    case "STUDENT":
+      return <StudentAcademics/>
+  }
 
-          <button
-            onClick={() => setMode("EDIT")}
-            className={`px-4 py-2 rounded ${
-              mode === "EDIT" ? "bg-blue-600 text-white" : "bg-gray-100"
-            }`}
-          >
-            Design Timetable
-          </button>
-        </div>
-      )}
 
-      
-      {user.role === "ADMIN" && mode === "VIEW" && (
-        <AdminAcademicsControls setTimetable={setTimetable} />
-      )}
-
-      
-      {user.role === "ADMIN" && mode === "EDIT" && (
-        <AdminTimetableEditor />
-      )}
-
-      
-      {timetable.length > 0 && mode === "VIEW" && (
-        <WeeklyTimetable
-          timetable={timetable}
-          mode={
-            user.role === "TEACHER"
-              ? "teacher"
-              : user.role === "ADMIN"
-              ? "admin"
-              : "student"
-          }
-        />
-      )}
-    </div>
-  );
+  
+  
 }

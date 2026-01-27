@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useAcademicsService } from "../../hooks/useRoleServices.js";
 import WeeklyTimetable from "./WeeklyTimetable";
+import { Select,SelectItem } from "../ui/Select.jsx";
+
 
 export default function AdminAcademicsControls() {
   const academicsService = useAcademicsService();
@@ -30,22 +32,15 @@ export default function AdminAcademicsControls() {
     <div className="space-y-4">
       {/* Toggle */}
       <div className="flex gap-2">
-        <button
-          onClick={() => setMode("CLASS")}
-          className={`px-4 py-2 rounded ${
-            mode === "CLASS" ? "bg-blue-600 text-white" : "bg-gray-100"
-          }`}
-        >
-          Class Timetable
-        </button>
-        <button
-          onClick={() => setMode("TEACHER")}
-          className={`px-4 py-2 rounded ${
-            mode === "TEACHER" ? "bg-blue-600 text-white" : "bg-gray-100"
-          }`}
-        >
-          Teacher Timetable
-        </button>
+
+         <Select
+            value={mode}
+            onValueChange={setMode}
+            >
+            <SelectItem value="CLASS">Class Timetable</SelectItem>
+            <SelectItem value="TEACHER">Teacher Timetable</SelectItem>
+          </Select>
+        
       </div>
 
       {/* Dropdown */}
