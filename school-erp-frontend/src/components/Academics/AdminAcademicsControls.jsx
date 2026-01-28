@@ -4,13 +4,12 @@ import WeeklyTimetable from "./WeeklyTimetable";
 import { Select,SelectItem } from "../ui/Select.jsx";
 
 
-export default function AdminAcademicsControls() {
+export default function AdminAcademicsControls({ setTimetable }) {
   const academicsService = useAcademicsService();
 
-  const [mode, setMode] = useState("CLASS"); // CLASS | TEACHER
+  const [mode, setMode] = useState("CLASS");
   const [options, setOptions] = useState([]);
   const [selected, setSelected] = useState("");
-  const [timetable, setTimetable] = useState([]);
 
   useEffect(() => {
     if (mode === "CLASS") {
@@ -29,21 +28,14 @@ export default function AdminAcademicsControls() {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Toggle */}
-      <div className="flex gap-2">
-
-         <Select
-            value={mode}
-            onValueChange={setMode}
-            >
-            <SelectItem value="CLASS">Class Timetable</SelectItem>
-            <SelectItem value="TEACHER">Teacher Timetable</SelectItem>
-          </Select>
-        
+    <div className="flex items-center gap-4">
+      <div className="w-48">
+        <Select value={mode} onValueChange={setMode}>
+          <SelectItem value="CLASS">Class Timetable</SelectItem>
+          <SelectItem value="TEACHER">Teacher Timetable</SelectItem>
+        </Select>
       </div>
 
-      {/* Dropdown */}
       <select
         value={selected}
         onChange={(e) => setSelected(e.target.value)}
@@ -59,15 +51,10 @@ export default function AdminAcademicsControls() {
 
       <button
         onClick={handleSearch}
-        className="px-4 py-2 bg-blue-600 text-white rounded"
+        className="px-4 py-2 bg-blue-600 text-white rounded ml-auto"
       >
         Search
       </button>
-
-      {/* Timetable */}
-      {timetable.length > 0 && (
-        <WeeklyTimetable timetable={timetable} mode="admin" />
-      )}
     </div>
   );
 }
