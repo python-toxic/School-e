@@ -1,5 +1,6 @@
 import {useUser} from "../../context/UserContext.jsx";
 import TeacherExaminationPage from "./TeacherExaminationPage.jsx";
+import AdminExamination from "./AdminExamination.jsx";
 
 
 export default function Examination() {
@@ -7,6 +8,9 @@ export default function Examination() {
 
   switch(user.role){
     case "TEACHER":
-      return <TeacherExaminationPage/>
+      return <TeacherExaminationPage/>;
+
+    case "ADMIN":
+      return <AdminExamination/>;
   }
 }

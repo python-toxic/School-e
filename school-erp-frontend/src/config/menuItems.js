@@ -141,7 +141,7 @@ export const menuItems = [
     icon: FileText,
     roles: [
       
-      ROLES.ADMIN,
+    
       ROLES.TEACHER,
       ROLES.STUDENT,
       ROLES.PARENT
