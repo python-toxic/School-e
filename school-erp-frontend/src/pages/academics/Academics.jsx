@@ -8,6 +8,7 @@ import AdminTimetableEditor from "../../components/Academics/AdminTimetableEdito
 import StudentAcademics from "./StudentAcademics.jsx";
 import TeacherAcademics from "./TeacherAcademics.jsx";
 import AdminAcademics from "./AdminAcademics.jsx";
+import ParentAcademics from "./ParentAcademics.jsx";
 
 export default function Academics() {
 
@@ -21,8 +22,10 @@ export default function Academics() {
       return <TeacherAcademics/>;
 
     case "STUDENT":
-      return <StudentAcademics/>
-  }
+      return <StudentAcademics/>;
+
+    case "PARENT":
+      return<ParentAcademics/>;  }
 
 
   
