@@ -20,6 +20,11 @@ export default function AdminExamination() {
     setSearched(true);
   };
 
+  const handleEdit = () => {
+  setSearched(true);
+};
+
+
   const handleAddExam = () => {
     if (!subject || !date || !time || !duration) return;
 
@@ -93,12 +98,15 @@ export default function AdminExamination() {
   </button>
 ) : (
   <button
+    onClick={handleEdit}
     disabled={!selectedClass || !selectedSection}
-    className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+    className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
   >
     Edit Mode
   </button>
 )}
+
+
 
         </div>
       </div>
