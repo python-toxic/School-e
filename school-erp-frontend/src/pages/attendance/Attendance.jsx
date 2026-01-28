@@ -2,6 +2,7 @@ import { useUser } from "../../context/UserContext.jsx";
 import StudenAttendance from "./StudentAttendance.jsx";
 import ParentAttendance from "./ParentAttendance.jsx";
 import TeacherAttendance from "./TeacherAttendance.jsx";
+import AdminAttendance from "./AdminAttendance.jsx";
 import { ROLES } from "../../constants/roles.js";
 
 
@@ -11,11 +12,18 @@ export default function Students() {
 
   const {user}=useUser();
 
-  if(user.role===ROLES.STUDENT) return <StudenAttendance/>;
+  switch(user.role){
+    case "ADMIN":
+      return <AdminAttendance/>;
 
-  if(user.role=== ROLES.PARENT) return <ParentAttendance/>;
+    case "TEACHER":
+      return <TeacherAttendance/>;
 
-  if(user.role=== ROLES.TEACHER) return <TeacherAttendance/>;
+    case "STUDENT":
+      return<StudenAttendance/>;
 
+    case "PARENT":
+      return<ParentAttendance/>;
+  }
   
 }

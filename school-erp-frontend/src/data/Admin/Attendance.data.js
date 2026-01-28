@@ -1,0 +1,48 @@
+const attendanceData = [
+  {
+    id: 1,
+    roll: 1,
+    name: "Aditya Verma",
+    parent: "Mr. Verma",
+    contact_No: "9876543210",
+    class: "9",
+    section: "A",
+    lecturesAttended: 42,
+    totalLectures: 50,
+  },
+  {
+    id: 2,
+    roll: 2,
+    name: "Riya Sharma",
+    parent: "Mrs. Sharma",
+    contact_No: "9123456789",
+    class: "9",
+    section: "A",
+    lecturesAttended: 38,
+    totalLectures: 50,
+  },
+  {
+    id: 3,
+    roll: 3,
+    name: "Aman Patel",
+    parent: "Mr. Patel",
+    contact_No: "9988776655",
+    class: "9",
+    section: "B",
+    lecturesAttended: 45,
+    totalLectures: 50,
+  },
+  {
+    id: 4,
+    roll: 4,
+    name: "Sneha Kulkarni",
+    parent: "Mr. Kulkarni",
+    contact_No: "9090909090",
+    class: "10",
+    section: "A",
+    lecturesAttended: 30,
+    totalLectures: 50,
+  },
+];
+
+export default attendanceData;
