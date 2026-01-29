@@ -58,10 +58,14 @@ export default function AddRouteModal({ isOpen, onClose, onAddRoute }) {
           />
 
           <div className="flex justify-end gap-3 pt-3">
-            <Button variant="outline" type="button" onClick={onClose}>
+            <Button 
+            className="bg-red-600 hover:bg-red-700 text-white"
+            variant="outline" type="button" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit">Add Route</Button>
+            <Button 
+            className="bg-green-600 hover:bg-green-700 text-white"
+            type="submit">Add Route</Button>
           </div>
         </form>
       </div>

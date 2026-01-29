@@ -12,6 +12,8 @@ export default function AdminTransportPage() {
       {/* Tabs */}
       <div className="flex gap-4">
         <Button
+        className="bg-blue-600 hover:bg-blue-700 text-white"
+
           variant={activeTab === "ROUTES" ? "default" : "outline"}
           onClick={() => setActiveTab("ROUTES")}
         >
@@ -19,6 +21,7 @@ export default function AdminTransportPage() {
         </Button>
 
         <Button
+          className="bg-blue-600 hover:bg-blue-700 text-white"
           variant={activeTab === "VEHICLES" ? "default" : "outline"}
           disabled
         >

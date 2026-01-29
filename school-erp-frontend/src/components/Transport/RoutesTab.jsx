@@ -13,8 +13,10 @@ export default function RoutesTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
-        <Button onClick={() => setIsAddOpen(true)}>
+      <div className="flex justify-end ">
+        <Button 
+          className="bg-blue-600 hover:bg-blue-700 text-white"
+          onClick={() => setIsAddOpen(true)}>
           Add Route
         </Button>
       </div>
@@ -31,7 +33,7 @@ export default function RoutesTab() {
           </thead>
           <tbody>
             {routes.map((route) => (
-              <tr key={route.id} className="border-b">
+              <tr key={route.id} className="border-b" style={{textAlign:"center"}}>
                 <td className="p-3 font-medium">{route.routeName}</td>
                 <td className="p-3">{route.startPoint}</td>
                 <td className="p-3">{route.endPoint}</td>
