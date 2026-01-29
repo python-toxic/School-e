@@ -1,6 +1,7 @@
 import {useUser} from "../../context/UserContext.jsx";
 import StudentHostelPage from "./StudentHostelPage.jsx";
 import ParentHostelPage from "./ParentHostelPage.jsx";
+import AdminHostelPage from "./AdminHostelPage.jsx";
 
 
 
@@ -15,5 +16,8 @@ export default function Hostel() {
 
     case "PARENT":
       return <ParentHostelPage/>;
+
+    case "ADMIN":
+      return <AdminHostelPage/>
   }
 }
