@@ -1,6 +1,7 @@
 import {useUser} from "../../context/UserContext.jsx";
 import StudentTransportPage from "./StudentTransportPage.jsx";
 import ParentTransportPage from "./ParentTransportPage.jsx";
+import AdminTransportPage from "./AdminTransportPage.jsx";
 
 
 export default function Transport() {
@@ -11,6 +12,10 @@ export default function Transport() {
       return <StudentTransportPage/>;
 
     case "PARENT":
-      return <ParentTransportPage/>
+      return <ParentTransportPage/>;
+
+
+    case "ADMIN":
+      return <AdminTransportPage/>
   }
 }
