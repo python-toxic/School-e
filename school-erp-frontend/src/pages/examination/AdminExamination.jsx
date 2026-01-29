@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Select, SelectItem } from "../../components/ui/Select.jsx";
-import examTimetableData from "../../data/Admin/ExamTimetable.data.js";
+import examTimetableData from "../../data/Admin/examTimetable.data.js";
+import AddBookModal from "../../components/library/AddBookModal.jsx";
 
 export default function AdminExamination() {
   const [mode, setMode] = useState("VIEW");
