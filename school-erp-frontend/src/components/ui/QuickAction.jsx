@@ -1,6 +1,24 @@
+import { useNavigate } from "react-router-dom";
+
 export function QuickAction({ icon: Icon, title, description }) {
+
+  const navigate=useNavigate();
+
+  const route=()=>{
+
+    switch(title){
+
+      case "New Admission":
+        navigate("/admin/admission");
+
+
+
+    }
+
+  }
+  
   return (
-    <button className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition">
+    <button className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition" onClick={()=>route}>
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
           <Icon className="w-5 h-5 text-gray-700" />
