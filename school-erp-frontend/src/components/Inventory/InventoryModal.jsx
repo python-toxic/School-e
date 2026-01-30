@@ -108,7 +108,7 @@ export default function InventoryModal({
         <div className="flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="px-4 py-2 border rounded  bg-red-700 text-white"
+            className="px-4 py-2 border rounded  bg-red-600  hover:bg-red-700 text-white"
           >
             Cancel
           </button>

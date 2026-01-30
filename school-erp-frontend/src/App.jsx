@@ -11,6 +11,7 @@ import Fees from "./pages/fees/Fees.jsx";
 import Attendance from "./pages/attendance/Attendance.jsx";
 import Examination from "./pages/examination/Examination";
 import AdmissionForm from "./pages/students/AdmissionForm";
+import HR from "./pages/HumanResources/HR";
 
 /* Super Admin pages */
 import Schools from "./pages/super-admin/Schools.jsx";
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="/fees" element={<Fees />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/admin/admission" element={<AdmissionForm/>}/>
+            <Route path="/hr" element={<HR/>}/>
 
             {/* SUPER ADMIN ROUTES */}
             <Route path="/super-admin/schools" element={<Schools />} />
