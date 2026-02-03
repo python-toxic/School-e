@@ -24,12 +24,13 @@ import Inventory from "./pages/inventory/Inventory";
 import Library from "./pages/library/Library";
 import Transport from "./pages/transport/Transport";
 import AuditLog from "./pages/super-admin/AuditLogs";
-import Settings from "./pages/super-admin/Settings";
+// import Settings from "./pages/super-admin/Settings";
 import Hostel from "./pages/hostel/Hostel";
 import Overview from "./pages/super-admin/Overview";
 import Admin from "./pages/super-admin/Admin";
 import MarksEntryPage from "./pages/examination/MarksEntryPage";
 import CommunicationPage from "./pages/communication/CommunicationPage";
+import Settings from "./pages/Settings/Settings";
 
 
 export default function App() {
@@ -60,6 +61,7 @@ export default function App() {
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/admin/admission" element={<AdmissionForm/>}/>
             <Route path="/hr" element={<HR/>}/>
+            <Route path="/settings" element={<Settings/>}/>
 
             {/* SUPER ADMIN ROUTES */}
             <Route path="/super-admin/schools" element={<Schools />} />
