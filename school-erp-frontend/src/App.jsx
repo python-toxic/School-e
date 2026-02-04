@@ -30,7 +30,7 @@ import Overview from "./pages/super-admin/Overview";
 import Admin from "./pages/super-admin/Admin";
 import MarksEntryPage from "./pages/examination/MarksEntryPage";
 import CommunicationPage from "./pages/communication/CommunicationPage";
-import Settings from "./pages/Settings/Settings";
+// import Settings from "./pages/Settings/Settings";
 
 
 export default function App() {
@@ -61,14 +61,14 @@ export default function App() {
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/admin/admission" element={<AdmissionForm/>}/>
             <Route path="/hr" element={<HR/>}/>
-            <Route path="/settings" element={<Settings/>}/>
+            {/* <Route path="/settings" element={<Settings/>}/> */}
 
             {/* SUPER ADMIN ROUTES */}
             <Route path="/super-admin/schools" element={<Schools />} />
             <Route path="/super-admin/subscriptions" element={<Subscriptions />} />
             <Route path="/super-admin/security" element={<Security />} />
             <Route path="/super-admin/auditlog" element={<AuditLog/>}/>
-            <Route path="/super-admin/setting" element={<Settings/>}/>
+            {/* <Route path="/super-admin/setting" element={<Settings/>}/> */}
             <Route path="/super-admin/sa-dashboard" element={<Overview/>}/>
             <Route path="/super-admin/school-admins" element={<Admin/>}/>
           </Route>

@@ -225,18 +225,18 @@ export const menuItems = [
       ROLES.ADMIN,
       ROLES.TEACHER
     ]
-  },
+  }
 
   
   
-{
-    id: "settings",
-    label: "Settings",
-    icon: Settings,
-    roles: [
-      ROLES.SUPER_ADMIN,
-      ROLES.ADMIN
-    ]
-  }
+// {
+//     id: "settings",
+//     label: "Settings",
+//     icon: Settings,
+//     roles: [
+//       ROLES.SUPER_ADMIN,
+//       ROLES.ADMIN
+//     ]
+//   }
 
 ];
