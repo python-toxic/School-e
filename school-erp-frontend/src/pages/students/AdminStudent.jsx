@@ -48,79 +48,123 @@ export default function AdminStudents() {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">
-        Student Management
-      </h1>
-
-      {/* Class & Section Selection */}
-      <div className="flex gap-4 items-center mb-6">
-        <div style={{ width: "150px" }}>
-          <Select value={selectedClass} onValueChange={setSelectedClass}>
-            <SelectItem value="9">Class 9</SelectItem>
-            <SelectItem value="10">Class 10</SelectItem>
-          </Select>
-        </div>
-
-        <div style={{ width: "150px" }}>
-          <Select value={selectedSection} onValueChange={setSelectedSection}>
-            <SelectItem value="A">Section A</SelectItem>
-            <SelectItem value="B">Section B</SelectItem>
-          </Select>
+    <div className="p-8 max-w-7xl mx-auto">
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Student Management</h1>
+          <p className="text-gray-500 mt-1">View and manage student records</p>
         </div>
 
         <button
           onClick={() => navigate("/admin/admission")}
-          className="ml-auto bg-blue-600 text-white px-5 py-2 rounded-xl hover:bg-blue-700"
+          className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium shadow-lg shadow-blue-600/20 hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-600/30 transition-all active:scale-95 flex items-center gap-2"
         >
-          + New Admission
+          <span className="text-xl leading-none">+</span> New Admission
         </button>
       </div>
 
-      {/* Division Heading */}
+      <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-8">
+        <div className="flex gap-4 items-end">
+          <div className="w-48">
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block ml-1">Class</label>
+            <Select value={selectedClass} onValueChange={setSelectedClass}>
+              <SelectItem value="9">Class 9</SelectItem>
+              <SelectItem value="10">Class 10</SelectItem>
+            </Select>
+          </div>
+
+          <div className="w-48">
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block ml-1">Section</label>
+            <Select value={selectedSection} onValueChange={setSelectedSection}>
+              <SelectItem value="A">Section A</SelectItem>
+              <SelectItem value="B">Section B</SelectItem>
+            </Select>
+          </div>
+        </div>
+      </div>
+
       {showStudents && (
-        <h2 className="text-lg font-semibold mb-3">
-          Students of Class {selectedClass} – Section {selectedSection}
-        </h2>
+        <div className="mb-4 flex items-center gap-2">
+          <div className="h-4 w-1 bg-blue-500 rounded-full"></div>
+          <h2 className="text-lg font-semibold text-gray-800">
+            Class {selectedClass} • Section {selectedSection}
+          </h2>
+        </div>
       )}
 
-      {error && <div className="text-red-500 mb-4">{error}</div>}
+      {error && (
+        <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100 mb-6 flex items-center gap-3">
+          <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+          {error}
+        </div>
+      )}
 
-      {/* Students List */}
-      <div className="bg-white rounded-2xl shadow overflow-hidden">
+      <div className="bg-white rounded-3xl shadow-[0_2px_20px_rgba(0,0,0,0.04)] border border-gray-100 overflow-hidden min-h-[400px]">
         {!showStudents ? (
-          <div className="p-6 text-center text-gray-500">
-            Please select Class and Section to view students
+          <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+            <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+              <svg className="w-8 h-8 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+            </div>
+            <p className="text-lg font-medium">Select a Class and Section</p>
+            <p className="text-sm">To view the student list, please make a selection above.</p>
           </div>
         ) : loading ? (
-          <div className="p-6 text-center text-gray-500">Loading...</div>
+          <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+            <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p className="font-medium animate-pulse">Loading students...</p>
+          </div>
         ) : students.length > 0 ? (
-          <table className="w-full text-sm">
-            <thead className="bg-gray-100 text-left">
-              <tr>
-                <th className="p-3">Roll No</th>
-                <th className="p-3">Name</th>
-                <th className="p-3">Student ID</th>
-                <th className="p-3">Phone</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {students.map((student) => (
-                <tr key={student._id} className="border-t">
-                  <td className="p-3">{student.rollNumber || "-"}</td>
-                  <td className="p-3 font-medium">
-                    {student.name || student.studentId}
-                  </td>
-                  <td className="p-3">{student.studentId}</td>
-                  <td className="p-3">{student.phone}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-gray-50/80 border-b border-gray-100">
+                  <th className="py-4 px-6 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Roll No</th>
+                  <th className="py-4 px-6 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Student Name</th>
+                  <th className="py-4 px-6 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">ID Number</th>
+                  <th className="py-4 px-6 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Contact</th>
+                  <th className="py-4 px-6 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {students.map((student) => (
+                  <tr
+                    key={student._id}
+                    className="group hover:bg-blue-50/40 transition-colors duration-150"
+                  >
+                    <td className="py-4 px-6 text-sm text-gray-500 font-mono">
+                      {student.rollNumber ? (
+                        <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded-md font-medium">{student.rollNumber}</span>
+                      ) : (
+                        <span className="text-gray-300">-</span>
+                      )}
+                    </td>
+                    <td className="py-4 px-6">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-700 flex items-center justify-center font-bold text-xs ring-2 ring-white shadow-sm">
+                          {(student.name || "S")[0]}
+                        </div>
+                        <span className="font-semibold text-gray-900">{student.name || student.studentId}</span>
+                      </div>
+                    </td>
+                    <td className="py-4 px-6 text-sm text-gray-500 font-mono">{student.studentId}</td>
+                    <td className="py-4 px-6 text-sm text-gray-600">{student.phone}</td>
+                    <td className="py-4 px-6 text-right">
+                      <button className="text-blue-600 hover:text-blue-800 font-medium text-sm hover:underline opacity-0 group-hover:opacity-100 transition-opacity">
+                        View Profile
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
-          <div className="p-6 text-center text-gray-500">
-            No students found in this division
+          <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+            <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+              <svg className="w-8 h-8 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" /></svg>
+            </div>
+            <p className="font-medium text-gray-900">No students found</p>
+            <p className="text-sm mt-1">There are no students registered in this class/section yet.</p>
           </div>
         )}
       </div>

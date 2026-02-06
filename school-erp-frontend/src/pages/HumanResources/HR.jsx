@@ -1,13 +1,16 @@
-import {useUser} from "../../context/UserContext.jsx";
+import { useUser } from "../../context/UserContext.jsx";
 import AdminHR from "./AdminHR.jsx";
 
-export default function HR(){
-    const{user}=useUser();
+export default function HR() {
+    const { user } = useUser();
 
-    switch(user.role){
+    if (!user) return null;
 
+    switch (user.role.toUpperCase()) {
         case "ADMIN":
-            return<AdminHR/>
-
+        case "SUPER_ADMIN": // Generally Super Admin can also see HR
+            return <AdminHR />;
+        default:
+            return <div className="p-8 text-center text-red-500">Access Denied: You do not have permission to view this page.</div>;
     }
 }

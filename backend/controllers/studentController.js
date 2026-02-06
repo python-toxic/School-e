@@ -106,11 +106,25 @@ export const createStudent = async (req, res) => {
 export const getStudentsByClass = async (req, res) => {
   const { class: className, section } = req.params;
   try {
+    // 1. Fetch students
     const students = await Student.find({ class: className, section })
-      .sort({ rollNumber: 1 })
-      .populate("user", "isActive"); 
+      .populate("user", "isActive");
 
-    res.json(students);
+    // 2. Sort by Name alphabetically (Case-insensitive)
+    students.sort((a, b) => {
+        const nameA = a.name ? a.name.toLowerCase() : "";
+        const nameB = b.name ? b.name.toLowerCase() : "";
+        return nameA.localeCompare(nameB);
+    });
+
+    // 3. Assign Roll Numbers dynamically (1 to N) for display 
+    //    (Note: This doesn't update the DB, just the response grid)
+    const studentsWithRoll = students.map((student, index) => ({
+        ...student.toObject(),
+        rollNumber: index + 1
+    }));
+
+    res.json(studentsWithRoll);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

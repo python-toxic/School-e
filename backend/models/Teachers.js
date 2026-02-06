@@ -14,6 +14,15 @@ const teacherSchema = new mongoose.Schema(
       unique: true,
     },
 
+    name: {
+      type: String,
+      required: true,
+    },
+
+    email: {
+      type: String,
+    },
+
     department: {
       type: String,
     },

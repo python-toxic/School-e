@@ -2,24 +2,20 @@ import mongoose from "mongoose";
 
 const staffSchema = new mongoose.Schema(
   {
-    employeeId: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-
     name: {
       type: String,
       required: true,
     },
 
     role: {
-      type: String, // clerk, driver, helper, sweeper
+      type: String,
       required: true,
+      // e.g., "Driver", "Cleaner", "Accountant", "Receptionist"
     },
 
-    department: {
+    employeeId: {
       type: String,
+      unique: true,
     },
 
     phone: {
@@ -27,8 +23,20 @@ const staffSchema = new mongoose.Schema(
       required: true,
     },
 
-    assignedDuty: {
+    email: {
       type: String,
+    },
+
+    address: {
+      type: String,
+    },
+
+    salary: {
+      type: Number,
+    },
+
+    dateOfJoining: {
+      type: Date,
     },
 
     status: {
