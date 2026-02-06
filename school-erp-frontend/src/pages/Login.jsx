@@ -54,11 +54,10 @@ export default function Login() {
         throw new Error(data.message || "Login failed");
       }
 
-     
 
-      if (role.toLowerCase() !== data.role && data.role !== 'admin' && data.role !== 'super-admin') {
-       
-        setError(`This account is registered as ${data.role}, please select correct role.`);
+
+      if (role.toLowerCase() !== data.role) {
+        setError(`This account is registered as ${data.role.toUpperCase()}, please select the correct role.`);
         setLoading(false);
         return;
       }

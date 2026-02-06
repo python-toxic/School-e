@@ -17,6 +17,7 @@ const studentSchema = new mongoose.Schema(
     admissionNumber: {
       type: String,
       unique: true,
+      sparse: true, // Allow multiple null values
     },
 
     class: {
@@ -60,6 +61,11 @@ const studentSchema = new mongoose.Schema(
       type: String,
       enum: ["active", "inactive", "passed-out"],
       default: "active",
+    },
+
+    name: {
+      type: String,
+      required: true, 
     },
   },
   { timestamps: true }

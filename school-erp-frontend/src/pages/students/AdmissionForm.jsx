@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Select, SelectItem} from "../../components/ui/Select.jsx";
+import { Select, SelectItem } from "../../components/ui/Select.jsx";
 import { Textarea } from "../../components/ui/Textarea.jsx";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "../../context/UserContext.jsx";
 
 export default function AdmissionForm() {
   const navigate = useNavigate();
+  const { user } = useUser();
 
   const [form, setForm] = useState({
     studentName: "",
@@ -15,25 +17,152 @@ export default function AdmissionForm() {
     parentName: "",
     parentPhone: "",
     address: "",
+    studentId: "",
+    password: "", // New field for user registration
   });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // State for success modal
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [credentials, setCredentials] = useState({ id: "", password: "" });
 
   const handleChange = (key, value) => {
     setForm({ ...form, [key]: value });
   };
 
-  const handleSubmit = () => {
-    console.log("New Admission:", form);
-    alert("Admission completed successfully!");
-    navigate("/admin/students");
+  const handleSubmit = async () => {
+    setError("");
+    setLoading(true);
+
+    // Generate Credentials
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const generatedStudentId = `STU${new Date().getFullYear()}${randomSuffix}`;
+    const generatedPassword = form.parentPhone;
+
+    if (!generatedPassword) {
+      setError("Parent Phone is required to generate password");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      // 1. Register User
+      const registerResponse = await fetch("http://localhost:5000/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${user.token}`
+        },
+        body: JSON.stringify({
+          identifier: generatedStudentId,
+          password: generatedPassword,
+          role: "student"
+        })
+      });
+
+      const registerData = await registerResponse.json();
+
+      if (!registerResponse.ok) {
+        throw new Error(registerData.message || "Failed to register user account");
+      }
+
+      const userId = registerData._id;
+
+      // 2. Create Student Profile
+      const studentResponse = await fetch("http://localhost:5000/api/students", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${user.token}`
+        },
+        body: JSON.stringify({
+          user: userId,
+          studentId: generatedStudentId,
+          name: form.studentName, // Send Name
+          admissionNumber: generatedStudentId, // Ensure unique admission number (using studentId)
+          class: form.class,
+          section: form.section,
+          phone: form.parentPhone,
+          gender: form.gender,
+          address: form.address,
+        })
+      });
+
+      const studentData = await studentResponse.json();
+
+      if (!studentResponse.ok) {
+        throw new Error(studentData.message || "Failed to create student profile");
+      }
+
+      // Show Success Modal
+      setCredentials({
+        id: generatedStudentId,
+        password: generatedPassword
+      });
+      setShowSuccess(true);
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="p-6 max-w-4xl mx-auto relative">
       <h1 className="text-2xl font-bold mb-6">
         New Student Admission
       </h1>
 
+      {/* SUCCESS MODAL OVERLAY */}
+      {showSuccess && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl transform transition-all scale-100">
+            <div className="text-center space-y-4">
+              <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+
+              <h2 className="text-2xl font-bold text-gray-900">Admission Successful!</h2>
+              <p className="text-gray-500">The student account has been created.</p>
+
+              <div className="bg-gray-50 rounded-xl p-4 text-left space-y-3 border border-gray-100">
+                <div>
+                  <label className="text-xs text-gray-500 uppercase font-semibold">Student ID</label>
+                  <div className="text-lg font-mono font-medium text-gray-900">{credentials.id}</div>
+                </div>
+                <div>
+                  <label className="text-xs text-gray-500 uppercase font-semibold">Password</label>
+                  <div className="text-lg font-mono font-medium text-gray-900">{credentials.password}</div>
+                </div>
+              </div>
+
+              <div className="pt-4">
+                <button
+                  onClick={() => navigate("/students")}
+                  className="w-full py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors"
+                >
+                  Done & Go to List
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
+          {error}
+        </div>
+      )}
+
       <div className="bg-white rounded-2xl shadow p-6 space-y-6">
+
+
 
         {/* Student Details */}
         <section>
@@ -150,15 +279,17 @@ export default function AdmissionForm() {
           <button
             onClick={() => navigate(-1)}
             className="px-5 py-2 border rounded-xl"
+            disabled={loading}
           >
             Cancel
           </button>
 
           <button
             onClick={handleSubmit}
-            className="px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700"
+            disabled={loading}
+            className="px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:bg-blue-300"
           >
-            Submit Admission
+            {loading ? "Processing..." : "Submit Admission"}
           </button>
         </div>
       </div>

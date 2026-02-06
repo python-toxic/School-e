@@ -29,6 +29,7 @@ export const createStudent = async (req, res) => {
   const {
     user, 
     studentId,
+    name, // Added Name
     admissionNumber,
     class: className,
     section,
@@ -43,6 +44,7 @@ export const createStudent = async (req, res) => {
     const newStudent = await Student.create({
       user,
       studentId,
+      name, // Save Name
       admissionNumber,
       class: className,
       section,

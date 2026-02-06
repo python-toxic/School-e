@@ -110,7 +110,7 @@ export default function AdminStudents() {
                 <tr key={student._id} className="border-t">
                   <td className="p-3">{student.rollNumber || "-"}</td>
                   <td className="p-3 font-medium">
-                    {student.studentId}
+                    {student.name || student.studentId}
                   </td>
                   <td className="p-3">{student.studentId}</td>
                   <td className="p-3">{student.phone}</td>
