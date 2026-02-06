@@ -23,56 +23,58 @@ export function TopNavbar() {
   ].includes(user.role.toUpperCase());
 
   return (
-    <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+    <header className="h-20 bg-white/70 backdrop-blur-md border-b border-gray-100/50 sticky top-0 z-20 flex items-center justify-between px-8 shadow-sm transition-all duration-300">
 
-      <div className="flex items-center gap-4 flex-1 max-w-xl">
+      <div className="flex items-center gap-6 flex-1 max-w-2xl">
         {canShowSearch && (
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <div className="relative flex-1 group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
             <input
               type="text"
               placeholder="Search students, staff, classes..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg
-                         focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-12 pr-4 py-2.5 bg-gray-50/50 border border-transparent rounded-2xl
+                         focus:bg-white focus:border-blue-100 focus:outline-none focus:ring-4 focus:ring-blue-50/50
+                         placeholder:text-gray-400 text-sm transition-all duration-200 shadow-sm"
             />
           </div>
         )}
 
         {isStudentorParent && (
-          <h1 className="text-lg font-semibold text-gray-900">
-            School ERP
-          </h1>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-8 bg-blue-600 rounded-full"></div>
+            <h1 className="text-xl font-bold text-gray-800 tracking-tight">
+              School ERP
+            </h1>
+          </div>
         )}
       </div>
 
 
-      <div className="flex items-center gap-4">
-        <button className="relative p-2 hover:bg-gray-100 rounded-lg transition-colors">
-          <Bell className="w-5 h-5 text-gray-600" />
-          <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-red-500 text-white text-xs">
-            5
-          </Badge>
+      <div className="flex items-center gap-6">
+        <button className="relative p-2.5 hover:bg-white hover:shadow-md rounded-xl transition-all duration-200 group border border-transparent hover:border-gray-100">
+          <Bell className="w-5 h-5 text-gray-500 group-hover:text-blue-600 transition-colors" />
+          <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse"></span>
         </button>
 
-        <div className="h-8 w-px bg-gray-200" />
+        <div className="h-8 w-px bg-gray-200/50" />
 
-        <button className="flex items-center gap-3 hover:bg-gray-50 rounded-lg p-2 transition-colors">
-          <Avatar className="w-8 h-8">
-            <AvatarFallback className="bg-blue-600 text-white">
+        <button className="flex items-center gap-3 pl-2 pr-4 py-1.5 hover:bg-white hover:shadow-md border border-transparent hover:border-gray-50 rounded-full transition-all duration-200 group">
+          <Avatar className="w-9 h-9 ring-2 ring-white shadow-sm group-hover:ring-blue-100 transition-all">
+            <AvatarFallback className="bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-medium">
               {user.name?.[0] || "U"}
             </AvatarFallback>
           </Avatar>
 
           <div className="text-left hidden md:block">
-            <p className="text-sm font-medium text-gray-900">
+            <p className="text-sm font-semibold text-gray-800 group-hover:text-blue-700 transition-colors">
               {user.name || "User"}
             </p>
-            <p className="text-xs text-gray-500">
+            <p className="text-[11px] font-medium text-gray-400 uppercase tracking-wide group-hover:text-blue-400/80 transition-colors">
               {user.role}
             </p>
           </div>
 
-          <ChevronDown className="w-4 h-4 text-gray-400" />
+          <ChevronDown className="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-transform duration-200 group-hover:translate-y-0.5" />
         </button>
       </div>
     </header>

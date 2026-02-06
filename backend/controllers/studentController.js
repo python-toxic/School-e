@@ -1,4 +1,8 @@
 import Student from "../models/Students.js";
+import Parent from "../models/Parents.js";
+import User from "../models/User.js";
+
+// ... getAllStudents, getStudentById ...
 
 export const getAllStudents = async (req, res) => {
   try {
@@ -25,11 +29,10 @@ export const getStudentById = async (req, res) => {
 };
 
 export const createStudent = async (req, res) => {
-    
   const {
     user, 
     studentId,
-    name, // Added Name
+    name,
     admissionNumber,
     class: className,
     section,
@@ -37,14 +40,44 @@ export const createStudent = async (req, res) => {
     phone,
     gender,
     address,
-    parent, 
+    // Parent Info from Metadata
+    parentName,
+    parentPhone
   } = req.body;
 
   try {
+    let parentId = req.body.parent; // Use passed ID if any
+
+    // Auto-Link/Create Parent Profile if phone provided
+    if (parentPhone && !parentId) {
+        // 1. Check if Parent Profile exists
+        let parentProfile = await Parent.findOne({ phone: parentPhone });
+        
+        if (!parentProfile) {
+            // 2. Profile doesn't exist, find the User (created by frontend or previous)
+            const parentUser = await User.findOne({ identifier: parentPhone });
+            
+            if (parentUser) {
+                // 3. Create Parent Profile
+                parentProfile = await Parent.create({
+                    user: parentUser._id,
+                    name: parentName || "Parent", // Add Name to Parent Model if schema supports, else just store what we can
+                    phone: parentPhone,
+                    address: address, // Reuse address
+                    email: "" // Optional
+                });
+            }
+        }
+        
+        if (parentProfile) {
+            parentId = parentProfile._id;
+        }
+    }
+
     const newStudent = await Student.create({
       user,
       studentId,
-      name, // Save Name
+      name,
       admissionNumber,
       class: className,
       section,
@@ -52,8 +85,17 @@ export const createStudent = async (req, res) => {
       phone,
       gender,
       address,
-      parent,
+      parent: parentId, // Linked Parent
     });
+
+    // Optional: Add student to Parent's 'students' array if needed, 
+    // but usually we query students by parent ID.
+    // However, if Parent model has 'students' array, we should push it.
+    if (parentId) {
+        await Parent.findByIdAndUpdate(parentId, {
+            $push: { students: newStudent._id }
+        });
+    }
 
     res.status(201).json(newStudent);
   } catch (err) {

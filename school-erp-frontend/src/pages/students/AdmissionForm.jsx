@@ -48,7 +48,7 @@ export default function AdmissionForm() {
     }
 
     try {
-      // 1. Register User
+      // 1. Register User (Student)
       const registerResponse = await fetch("http://localhost:5000/api/auth/register", {
         method: "POST",
         headers: {
@@ -70,7 +70,26 @@ export default function AdmissionForm() {
 
       const userId = registerData._id;
 
-      // 2. Create Student Profile
+      // 2. Register Parent User (Auto-Registration)
+      try {
+        const parentAuthResponse = await fetch("http://localhost:5000/api/auth/register", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${user.token}`
+          },
+          body: JSON.stringify({
+            identifier: form.parentPhone,
+            password: form.parentPhone,
+            role: "parent"
+          })
+        });
+        // We ignore errors here (e.g., if parent already exists) logic handles it
+      } catch (e) {
+        console.log("Parent registration skipped or failed", e);
+      }
+
+      // 3. Create Student Profile
       const studentResponse = await fetch("http://localhost:5000/api/students", {
         method: "POST",
         headers: {
@@ -80,13 +99,15 @@ export default function AdmissionForm() {
         body: JSON.stringify({
           user: userId,
           studentId: generatedStudentId,
-          name: form.studentName, // Send Name
-          admissionNumber: generatedStudentId, // Ensure unique admission number (using studentId)
+          name: form.studentName,
+          admissionNumber: generatedStudentId,
           class: form.class,
           section: form.section,
           phone: form.parentPhone,
           gender: form.gender,
           address: form.address,
+          parentName: form.parentName, // Send for linking
+          parentPhone: form.parentPhone
         })
       });
 
