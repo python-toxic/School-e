@@ -8,14 +8,11 @@ export function Sidebar({ activeItem = "dashboard", onItemClick }) {
   const { user } = useUser();
   const [openMenu, setOpenMenu] = useState(null);
 
-  if (!user) return null;
+  /* FILTERING MENU ITEMS (Parent) */
+  const filteredMenu = user
+    ? menuItems.filter((item) => item.roles.includes(user.role.toUpperCase()))
+    : [];
 
-  
-  const filteredMenu = menuItems.filter((item) =>
-    item.roles.includes(user.role)
-  );
-
-  
   useEffect(() => {
     const parent = filteredMenu.find(
       (item) =>
@@ -28,10 +25,11 @@ export function Sidebar({ activeItem = "dashboard", onItemClick }) {
     }
   }, [activeItem, filteredMenu]);
 
+  if (!user) return null;
+
   return (
     <aside className="w-64 bg-white border-r h-screen flex flex-col">
-      
-     
+
       <div className="p-6 border-b flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
@@ -60,7 +58,7 @@ export function Sidebar({ activeItem = "dashboard", onItemClick }) {
 
             // Filter children by role (important for security)
             const visibleChildren = item.children?.filter((child) =>
-              child.roles.includes(user.role)
+              child.roles.includes(user.role.toUpperCase())
             );
 
             return (

@@ -11,23 +11,23 @@ import { teacherDashboardMock } from "../data/teacherDashboardMock.js";
 import { Navigate } from "react-router-dom";
 
 export default function Dashboard() {
-  const { user,loading } = useUser(); 
+  const { user, loading } = useUser();
 
-  if(loading){
+  if (loading) {
     return <div>loading...</div>
   }
 
-  if(!user){
-    return <Navigate to="/login"/>;
+  if (!user) {
+    return <Navigate to="/login" />;
   }
 
   console.log(user);
 
-  if(!user){
+  if (!user) {
     return <p className="text-gray-500">Loading Dashboard...</p>
   }
 
-  switch (user.role) {
+  switch (user.role.toUpperCase()) {
     case "STUDENT":
       return <StudentDashboard data={dashboardMock} />;
 
@@ -35,13 +35,13 @@ export default function Dashboard() {
       return <ParentDashboard data={dashboardMock} />;
 
     case "TEACHER":
-        return<TeacherDashboard data={teacherDashboardMock}/>
+      return <TeacherDashboard data={teacherDashboardMock} />
 
-      case "ADMIN":
-        return<AdminDashboard/>
+    case "ADMIN":
+      return <AdminDashboard />
 
-      case "SUPER-ADMIN":
-        return <SuperAdminDashboard/>
+    case "SUPER-ADMIN":
+      return <SuperAdminDashboard />
 
     default:
       return <p>Unauthorized</p>;

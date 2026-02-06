@@ -1,10 +1,6 @@
-
 import { useState, useEffect } from "react";
 import { useUser } from "../../context/UserContext.jsx";
-import { useAcademicsService } from "../../hooks/useRoleServices.js";
-import WeeklyTimetable from "../../components/Academics/WeeklyTimetable.jsx";
-import AdminAcademicsControls from "../../components/Academics/AdminAcademicsControls.jsx";
-import AdminTimetableEditor from "../../components/Academics/AdminTimetableEditor.jsx";
+import { Navigate } from "react-router-dom";
 import StudentAcademics from "./StudentAcademics.jsx";
 import TeacherAcademics from "./TeacherAcademics.jsx";
 import AdminAcademics from "./AdminAcademics.jsx";
@@ -12,22 +8,25 @@ import ParentAcademics from "./ParentAcademics.jsx";
 
 export default function Academics() {
 
-  const {user,loading}=useUser();
+  const { user, loading } = useUser();
 
-  switch(user.role){
+  if (loading) return <div>Loading...</div>;
+  if (!user) return <Navigate to="/login" />;
+
+  switch (user.role?.toUpperCase()) {
     case "ADMIN":
-      return <AdminAcademics/>;
+      return <AdminAcademics />;
 
     case "TEACHER":
-      return <TeacherAcademics/>;
+      return <TeacherAcademics />;
 
     case "STUDENT":
-      return <StudentAcademics/>;
+      return <StudentAcademics />;
 
     case "PARENT":
-      return<ParentAcademics/>;  }
+      return <ParentAcademics />;
 
-
-  
-  
+    default:
+      return <div>Unauthorized</div>;
+  }
 }

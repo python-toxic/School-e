@@ -8,14 +8,6 @@ const parentSchema = new mongoose.Schema(
       required: true,
     },
 
-    fatherName: {
-      type: String,
-    },
-
-    motherName: {
-      type: String,
-    },
-
     phone: {
       type: String,
       required: true,
