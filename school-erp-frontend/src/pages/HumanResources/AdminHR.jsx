@@ -59,8 +59,11 @@ export default function AdminHR() {
 
     try {
       if (activeTab === "teachers") {
+
+        const generatedEmployeeId = `TCH-${Date.now().toString().slice(-4)}`;
+
         // 1. Register User for Teacher
-        // Using Phone as Identifier & Password by default
+        // Using Employee ID as Identifier & Phone as Password
         const authRes = await fetch("http://localhost:5000/api/auth/register", {
           method: "POST",
           headers: {
@@ -68,7 +71,7 @@ export default function AdminHR() {
             Authorization: `Bearer ${user.token}`
           },
           body: JSON.stringify({
-            identifier: formData.phone,
+            identifier: generatedEmployeeId,
             password: formData.phone,
             role: "teacher"
           })
@@ -95,7 +98,7 @@ export default function AdminHR() {
             email: formData.email,
             designation: formData.designation,
             department: formData.department,
-            employeeId: `TCH-${Date.now().toString().slice(-4)}`, // Auto ID
+            employeeId: generatedEmployeeId,
             address: formData.address,
             dateOfJoining: formData.dateOfJoining || new Date()
           })
@@ -268,6 +271,7 @@ export default function AdminHR() {
                 <div className="col-span-2 md:col-span-1">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Phone (Login ID)</label>
                   <Input required value={formData.phone} onChange={(e) => handleChange("phone", e.target.value)} placeholder="e.g. 9876543210" />
+                  {activeTab === "teachers" && <p className="text-xs text-blue-600 mt-1">Default Password will be same as Phone Number.</p>}
                 </div>
 
                 {activeTab === "teachers" ? (
