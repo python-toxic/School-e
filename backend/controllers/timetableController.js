@@ -43,7 +43,12 @@ export const saveTimetable = async (req, res) => {
     }
 
     const promises = Object.keys(timetableData).map(async (day) => {
-      const periods = timetableData[day]; // Array of period objects
+      // Array of period objects
+      const periods = timetableData[day].map(p => ({
+          ...p,
+          teacher: p.teacher && p.teacher !== "" ? p.teacher : null 
+          // If teacher is empty string, set to null so Mongoose doesn't try to cast "" to ObjectId
+      }));
       
       // Update or Insert
       return Timetable.findOneAndUpdate(
