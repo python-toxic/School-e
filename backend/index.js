@@ -11,6 +11,8 @@ import classRoutes from "./routes/classRoutes.js";
 import feeRoutes from "./routes/feeRoutes.js";
 import timetableRoutes from "./routes/timetableRoutes.js";
 import attendanceRoutes from "./routes/attendanceRoutes.js";
+import examRoutes from "./routes/examRoutes.js";
+import subjectRoutes from "./routes/subjectRoutes.js";
 
 dotenv.config();
 
@@ -35,6 +37,8 @@ app.use("/api/classes", classRoutes);
 app.use("/api/fees", feeRoutes);
 app.use("/api/timetable", timetableRoutes);
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/exams", examRoutes);
+app.use("/api/subjects", subjectRoutes);
 
 app.listen(PORT, () => {
     console.log(`Server Running on PORT ${PORT}`);

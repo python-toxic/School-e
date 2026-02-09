@@ -10,13 +10,17 @@ const subjectSchema = new mongoose.Schema(
       type: String,
       unique: true,
     },
-    description: {
-      type: String,
-    },
-    // Optional: Reference to department or teachers teaching this subject
-    department: {
+    type: {
         type: String,
-    }
+        enum: ["Theory", "Practical"],
+        default: "Theory"
+    },
+    // Classes where this subject is applicable
+    classes: [
+        {
+            type: String // We match by class name string "9", "10" for now as per other models
+        }
+    ]
   },
   { timestamps: true }
 );
