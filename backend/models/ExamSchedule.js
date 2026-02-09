@@ -19,11 +19,11 @@ const examScheduleSchema = new mongoose.Schema(
       required: true,
     },
     startTime: {
-      type: String, // e.g., "10:00 AM"
+      type: String, // e.g., "10:00"
       required: true,
     },
-    duration: {
-      type: String, // e.g., "2 Hours"
+    endTime: {
+      type: String, // e.g., "12:00"
       required: true,
     },
     // Optional: Link to an 'Exam' parent if we implement exam terms later

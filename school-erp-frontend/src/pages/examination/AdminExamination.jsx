@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { Select, SelectItem } from "../../components/ui/Select.jsx";
 import { useUser } from "../../context/UserContext.jsx";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2, Clock } from "lucide-react";
 
 export default function AdminExamination() {
   const { user } = useUser();
@@ -19,8 +19,8 @@ export default function AdminExamination() {
   // form state (EDIT mode)
   const [subject, setSubject] = useState("");
   const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
-  const [duration, setDuration] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
 
   // Fetch subjects when class is selected
   useEffect(() => {
@@ -86,7 +86,7 @@ export default function AdminExamination() {
   };
 
   const handleAddExam = async () => {
-    if (!subject || !date || !time || !duration) {
+    if (!subject || !date || !startTime || !endTime) {
       alert("Please fill all fields");
       return;
     }
@@ -97,8 +97,8 @@ export default function AdminExamination() {
         section: selectedSection,
         subject,
         date,
-        startTime: time,
-        duration,
+        startTime,
+        endTime,
       };
 
       const res = await axios.post("http://localhost:5000/api/exams/add", newExam, {
@@ -107,11 +107,11 @@ export default function AdminExamination() {
 
       setTimetable([...timetable, res.data]);
 
-      // reset form, but keep date/time/duration maybe? No, reset all is safer.
+      // reset form
       setSubject("");
       setDate("");
-      setTime("");
-      setDuration("");
+      setStartTime("");
+      setEndTime("");
     } catch (err) {
       console.error("Failed to add exam", err);
       alert("Failed to add exam. Please try again.");
@@ -241,23 +241,29 @@ export default function AdminExamination() {
               </div>
 
               <div className="md:col-span-1">
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Time</label>
-                <input
-                  placeholder="e.g. 10:00 AM"
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
-                  className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-green-500"
-                />
+                <label className="text-xs font-medium text-gray-500 mb-1 block">Start Time</label>
+                <div className="relative">
+                  <input
+                    type="time"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                    className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-green-500 appearance-none"
+                  />
+                  <Clock className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
               </div>
 
               <div className="md:col-span-1">
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Duration</label>
-                <input
-                  placeholder="e.g. 2 Hours"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-green-500"
-                />
+                <label className="text-xs font-medium text-gray-500 mb-1 block">End Time</label>
+                <div className="relative">
+                  <input
+                    type="time"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                    className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-green-500 appearance-none"
+                  />
+                  <Clock className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
               </div>
 
               <div className="md:col-span-1">
@@ -297,6 +303,17 @@ function ExamTimetableTable({ timetable, onDelete, isEdit = false }) {
     );
   }
 
+  // Helper to format time strings (HH:mm) into human readable 12h format
+  const formatTime = (timeStr) => {
+    if (!timeStr) return "";
+    const [hours, minutes] = timeStr.split(':');
+    const h = parseInt(hours, 10);
+    const m = parseInt(minutes, 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    return `${h12}:${m < 10 ? '0' + m : m} ${ampm}`;
+  };
+
   return (
     <div className="bg-white rounded-2xl shadow overflow-hidden border border-gray-100">
       <table className="w-full text-sm">
@@ -305,7 +322,6 @@ function ExamTimetableTable({ timetable, onDelete, isEdit = false }) {
             <th className="p-4 font-semibold text-gray-600">Date</th>
             <th className="p-4 font-semibold text-gray-600">Subject</th>
             <th className="p-4 font-semibold text-gray-600">Time</th>
-            <th className="p-4 font-semibold text-gray-600">Duration</th>
             {isEdit && <th className="p-4 font-semibold text-gray-600 text-right">Actions</th>}
           </tr>
         </thead>
@@ -318,8 +334,12 @@ function ExamTimetableTable({ timetable, onDelete, isEdit = false }) {
               <td className="p-4 font-medium text-gray-900">
                 {exam.subject}
               </td>
-              <td className="p-4 text-gray-600">{exam.startTime || exam.time}</td>
-              <td className="p-4 text-gray-600">{exam.duration}</td>
+              <td className="p-4 text-gray-600">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-3 h-3 text-gray-400" />
+                  {formatTime(exam.startTime)} - {formatTime(exam.endTime)}
+                </div>
+              </td>
               {isEdit && (
                 <td className="p-4 text-right">
                   <button

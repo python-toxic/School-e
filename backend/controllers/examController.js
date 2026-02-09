@@ -14,7 +14,7 @@ export const getExamSchedule = async (req, res) => {
 // Add a new exam to the schedule
 export const addExam = async (req, res) => {
     try {
-        const { class: className, section, subject, date, startTime, duration } = req.body;
+        const { class: className, section, subject, date, startTime, endTime } = req.body;
 
         const newExam = new ExamSchedule({
             class: className,
@@ -22,7 +22,7 @@ export const addExam = async (req, res) => {
             subject,
             date,
             startTime,
-            duration
+            endTime
         });
 
         await newExam.save();
