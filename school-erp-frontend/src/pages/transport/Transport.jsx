@@ -1,21 +1,26 @@
-import {useUser} from "../../context/UserContext.jsx";
+import { useUser } from "../../context/UserContext.jsx";
 import StudentTransportPage from "./StudentTransportPage.jsx";
 import ParentTransportPage from "./ParentTransportPage.jsx";
 import AdminTransportPage from "./AdminTransportPage.jsx";
 
 
 export default function Transport() {
-  const{user,loading}=useUser();
+  const { user, loading } = useUser();
 
-  switch(user.role){
-    case "STUDENT":
-      return <StudentTransportPage/>;
+  if (loading) return <div>Loading...</div>;
+  if (!user) return <div>Please login to view this page.</div>;
 
-    case "PARENT":
-      return <ParentTransportPage/>;
+  switch (user.role?.toLowerCase()) {
+    case "student":
+      return <StudentTransportPage />;
 
+    case "parent":
+      return <ParentTransportPage />;
 
-    case "ADMIN":
-      return <AdminTransportPage/>
+    case "admin":
+      return <AdminTransportPage />;
+
+    default:
+      return <div>Unauthorized Access</div>;
   }
 }
