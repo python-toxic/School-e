@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button.jsx";
 import { Input } from "../ui/input.jsx";
+import { updateBook } from "../../services/libraryService.js";
 
-export default function EditBookModal({ isOpen, onClose, book, onUpdateBook }) {
+export default function EditBookModal({ isOpen, onClose, book, onSuccess }) {
   const [formData, setFormData] = useState({
     title: "",
     author: "",
@@ -10,8 +11,9 @@ export default function EditBookModal({ isOpen, onClose, book, onUpdateBook }) {
     isbn: "",
     totalCopies: "",
     availableCopies: "",
-    shelf: "",
+    location: "",
   });
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (book) {
@@ -28,16 +30,29 @@ export default function EditBookModal({ isOpen, onClose, book, onUpdateBook }) {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    onUpdateBook({
-      ...formData,
-      totalCopies: Number(formData.totalCopies),
-      availableCopies: Number(formData.availableCopies),
-    });
+    try {
+      setLoading(true);
+      const updatedBookData = {
+        ...formData,
+        totalCopies: Number(formData.totalCopies)
+      };
+      // Note: availableCopies is handled by backend logic mostly, but we can send it if needed. 
+      // Backend logic: "availableCopies = book.availableCopies + copyDifference" so we only need to send totalCopies really if we want that logic.
+      // But if admin manually edits availableCopies, backend should respect it? 
+      // The backend controller I wrote uses "totalCopies" difference to adjust availableCopies automatically. It does NOT explicitly set availableCopies from body.
+      // So for now, we rely on totalCopies adjustment.
 
-    onClose();
+      await updateBook(book._id, updatedBookData);
+      onSuccess();
+    } catch (error) {
+      console.error("Failed to update book", error);
+      alert("Failed to update book");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -75,35 +90,42 @@ export default function EditBookModal({ isOpen, onClose, book, onUpdateBook }) {
           />
 
           <div className="flex gap-4">
-            <Input
-              type="number"
-              name="totalCopies"
-              placeholder="Total Copies"
-              value={formData.totalCopies}
-              onChange={handleChange}
-            />
-            <Input
-              type="number"
-              name="availableCopies"
-              placeholder="Available Copies"
-              value={formData.availableCopies}
-              onChange={handleChange}
-            />
+            <div className="flex-1">
+              <label className="text-xs text-gray-500 ml-1">Total Copies</label>
+              <Input
+                type="number"
+                name="totalCopies"
+                placeholder="Total Copies"
+                value={formData.totalCopies}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="flex-1">
+              <label className="text-xs text-gray-500 ml-1">Available Copies (Read Only)</label>
+              <Input
+                type="number"
+                name="availableCopies"
+                placeholder="Available Copies"
+                value={formData.availableCopies}
+                disabled
+                className="bg-gray-100 cursor-not-allowed"
+              />
+            </div>
           </div>
 
           <Input
-            name="shelf"
-            placeholder="Shelf"
-            value={formData.shelf}
+            name="location"
+            placeholder="Location/Shelf"
+            value={formData.location}
             onChange={handleChange}
           />
 
           <div className="flex justify-end gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-green-600 hover:bg-green-700 text-white">
-              Update Book
+            <Button type="submit" className="bg-green-600 hover:bg-green-700 text-white" disabled={loading}>
+              {loading ? "Updating..." : "Update Book"}
             </Button>
           </div>
         </form>

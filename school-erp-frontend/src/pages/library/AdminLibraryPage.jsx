@@ -1,13 +1,14 @@
-import { useState } from "react";
-import libraryData from "../../data/Admin/library.data.js";
+import { useState, useEffect } from "react";
 import { Button } from "../../components/ui/button.jsx";
 import { Input } from "../../components/ui/input.jsx";
 import AddBookModal from "../../components/library/AddBookModal.jsx";
 import EditBookModal from "../../components/library/EditBookModal.jsx";
+import { getBooks, deleteBook } from "../../services/libraryService.js";
 
 export default function AdminLibraryPage() {
-  const [books, setBooks] = useState(libraryData);
+  const [books, setBooks] = useState([]);
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
 
   // Add Book Modal
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
@@ -15,6 +16,22 @@ export default function AdminLibraryPage() {
   // Edit Book Modal
   const [isEditBookOpen, setIsEditBookOpen] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
+
+  const fetchBooks = async () => {
+    try {
+      setLoading(true);
+      const data = await getBooks();
+      setBooks(data);
+    } catch (error) {
+      console.error("Failed to fetch books", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchBooks();
+  }, []);
 
   const filteredBooks = books.filter(
     (book) =>
@@ -24,8 +41,9 @@ export default function AdminLibraryPage() {
 
   /* ================= HANDLERS ================= */
 
-  const handleAddBook = (newBook) => {
-    setBooks((prev) => [...prev, newBook]);
+  const handleAddSuccess = () => {
+    fetchBooks();
+    setIsAddBookOpen(false);
   };
 
   const handleEditClick = (book) => {
@@ -33,16 +51,22 @@ export default function AdminLibraryPage() {
     setIsEditBookOpen(true);
   };
 
-  const handleUpdateBook = (updatedBook) => {
-    setBooks((prev) =>
-      prev.map((book) =>
-        book.id === updatedBook.id ? updatedBook : book
-      )
-    );
+  const handleUpdateSuccess = () => {
+    fetchBooks();
+    setIsEditBookOpen(false);
+    setSelectedBook(null);
   };
 
-  const handleDeleteBook = (id) => {
-    setBooks((prev) => prev.filter((book) => book.id !== id));
+  const handleDeleteBook = async (id) => {
+    if (window.confirm("Are you sure you want to delete this book?")) {
+      try {
+        await deleteBook(id);
+        setBooks((prev) => prev.filter((book) => book._id !== id));
+      } catch (error) {
+        console.error("Failed to delete book", error);
+        alert("Failed to delete book");
+      }
+    }
   };
 
   return (
@@ -77,13 +101,17 @@ export default function AdminLibraryPage() {
               <th className="p-3">Author</th>
               <th className="p-3">Category</th>
               <th className="p-3">Availability</th>
-              <th className="p-3">Shelf</th>
+              <th className="p-3">Location</th>
               <th className="p-3">Actions</th>
             </tr>
           </thead>
 
           <tbody>
-            {filteredBooks.length === 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan="6" className="p-6 text-center text-gray-500">Loading books...</td>
+              </tr>
+            ) : filteredBooks.length === 0 ? (
               <tr>
                 <td
                   colSpan="6"
@@ -94,29 +122,27 @@ export default function AdminLibraryPage() {
               </tr>
             ) : (
               filteredBooks.map((book) => (
-                <tr key={book.id} className="border-b last:border-none">
+                <tr key={book._id} className="border-b last:border-none hover:bg-gray-50">
                   <td className="p-3 font-medium">{book.title}</td>
                   <td className="p-3">{book.author}</td>
                   <td className="p-3">{book.category}</td>
                   <td className="p-3">
                     {book.availableCopies}/{book.totalCopies}
                   </td>
-                  <td className="p-3">{book.shelf}</td>
+                  <td className="p-3">{book.location}</td>
                   <td className="p-3 space-x-2">
-                    <Button
-                      size="sm"
-                      className="bg-green-600 hover:bg-green-700 text-white"
+                    <button
+                      className="text-white bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-xs transition-colors"
                       onClick={() => handleEditClick(book)}
                     >
                       Edit
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="bg-red-600 hover:bg-red-700 text-white"
-                      onClick={() => handleDeleteBook(book.id)}
+                    </button>
+                    <button
+                      className="text-white bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-xs transition-colors"
+                      onClick={() => handleDeleteBook(book._id)}
                     >
                       Delete
-                    </Button>
+                    </button>
                   </td>
                 </tr>
               ))
@@ -126,19 +152,26 @@ export default function AdminLibraryPage() {
       </div>
 
       {/* ================= ADD BOOK MODAL ================= */}
-      <AddBookModal
-        isOpen={isAddBookOpen}
-        onClose={() => setIsAddBookOpen(false)}
-        onAddBook={handleAddBook}
-      />
+      {isAddBookOpen && (
+        <AddBookModal
+          isOpen={isAddBookOpen}
+          onClose={() => setIsAddBookOpen(false)}
+          onSuccess={handleAddSuccess}
+        />
+      )}
 
       {/* ================= EDIT BOOK MODAL ================= */}
-      <EditBookModal
-        isOpen={isEditBookOpen}
-        book={selectedBook}
-        onClose={() => setIsEditBookOpen(false)}
-        onUpdateBook={handleUpdateBook}
-      />
+      {isEditBookOpen && selectedBook && (
+        <EditBookModal
+          isOpen={isEditBookOpen}
+          book={selectedBook}
+          onClose={() => {
+            setIsEditBookOpen(false);
+            setSelectedBook(null);
+          }}
+          onSuccess={handleUpdateSuccess}
+        />
+      )}
     </div>
   );
 }

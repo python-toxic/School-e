@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Button } from "../ui/button.jsx";
 import { Input } from "../ui/input.jsx";
+import { createBook } from "../../services/libraryService.js";
 
-export default function AddBookModal({ isOpen, onClose, onAddBook }) {
+export default function AddBookModal({ isOpen, onClose, onSuccess }) {
   const [formData, setFormData] = useState({
     title: "",
     author: "",
     category: "",
     isbn: "",
     totalCopies: "",
-    shelf: "",
+    location: "",
   });
+  const [loading, setLoading] = useState(false);
 
   if (!isOpen) return null;
 
@@ -21,7 +23,7 @@ export default function AddBookModal({ isOpen, onClose, onAddBook }) {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formData.title || !formData.author || !formData.totalCopies) {
@@ -29,25 +31,32 @@ export default function AddBookModal({ isOpen, onClose, onAddBook }) {
       return;
     }
 
-    const newBook = {
-      id: Date.now(),
-      ...formData,
-      totalCopies: Number(formData.totalCopies),
-      availableCopies: Number(formData.totalCopies),
-    };
+    try {
+      setLoading(true);
+      const newBook = {
+        ...formData,
+        totalCopies: Number(formData.totalCopies),
+      };
 
-    onAddBook(newBook);
-    onClose();
+      await createBook(newBook);
 
-    // Reset form
-    setFormData({
-      title: "",
-      author: "",
-      category: "",
-      isbn: "",
-      totalCopies: "",
-      shelf: "",
-    });
+      // Reset form
+      setFormData({
+        title: "",
+        author: "",
+        category: "",
+        isbn: "",
+        totalCopies: "",
+        location: "",
+      });
+
+      onSuccess();
+    } catch (error) {
+      console.error(error);
+      alert("Failed to add book. " + error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -93,17 +102,17 @@ export default function AddBookModal({ isOpen, onClose, onAddBook }) {
           />
 
           <Input
-            name="shelf"
-            placeholder="Shelf (eg: A1, B2)"
-            value={formData.shelf}
+            name="location"
+            placeholder="Location/Shelf (eg: A1, B2)"
+            value={formData.location}
             onChange={handleChange}
           />
 
           <div className="flex justify-end gap-3 pt-4">
-            <Button  className="bg-red-600 hover:bg-red-700  text-white" type="button" variant="outline" onClick={onClose}>
+            <Button className="bg-red-600 hover:bg-red-700  text-white" type="button" variant="outline" onClick={onClose} disabled={loading}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-green-600 hover:bg-green-700 text-white">Add Book</Button>
+            <Button type="submit" className="bg-green-600 hover:bg-green-700 text-white" disabled={loading}>{loading ? "Adding..." : "Add Book"}</Button>
           </div>
         </form>
       </div>

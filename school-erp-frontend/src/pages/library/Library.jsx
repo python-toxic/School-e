@@ -8,24 +8,25 @@ import AdminLibraryPage from "./AdminLibraryPage.jsx";
 
 
 export default function Library() {
+  const { user, loading } = useUser();
 
-  const {user,loading}=useUser();
+  if (loading) return <div>Loading...</div>;
+  if (!user) return <div>Please login to view this page.</div>;
 
-  switch(user.role){
-  
-      case "TEACHER":
-        return <TeacherLibraryPage/>;
-  
-      case "STUDENT":
-        return <StudentLibraryPage/>;
+  switch (user.role?.toLowerCase()) {
+    case "teacher":
+      return <TeacherLibraryPage />;
 
-      case "ADMIN":
-        return <AdminLibraryPage/>;
-  
-      // case "PARENT":
-      //   return <ParentLibraryPage/>;
+    case "student":
+      return <StudentLibraryPage />;
 
+    case "admin":
+      return <AdminLibraryPage />;
 
-  
-}
+    // case "parent":
+    //   return <ParentLibraryPage/>;
+
+    default:
+      return <div>Unauthorized Access</div>;
+  }
 }
