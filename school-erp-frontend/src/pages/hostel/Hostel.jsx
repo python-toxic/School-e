@@ -1,4 +1,4 @@
-import {useUser} from "../../context/UserContext.jsx";
+import { useUser } from "../../context/UserContext.jsx";
 import StudentHostelPage from "./StudentHostelPage.jsx";
 import ParentHostelPage from "./ParentHostelPage.jsx";
 import AdminHostelPage from "./AdminHostelPage.jsx";
@@ -6,18 +6,22 @@ import AdminHostelPage from "./AdminHostelPage.jsx";
 
 
 export default function Hostel() {
+  const { user, loading } = useUser();
 
-  const {user,loading}=useUser();
-  
-  switch(user.role){
+  if (loading) return <div>Loading...</div>;
+  if (!user) return <div>Please login to view this page.</div>;
 
-    case "STUDENT":
-      return <StudentHostelPage/>;
+  switch (user.role?.toLowerCase()) {
+    case "student":
+      return <StudentHostelPage />;
 
-    case "PARENT":
-      return <ParentHostelPage/>;
+    case "parent":
+      return <ParentHostelPage />;
 
-    case "ADMIN":
-      return <AdminHostelPage/>
+    case "admin":
+      return <AdminHostelPage />;
+
+    default:
+      return <div>Unauthorized Access</div>;
   }
 }
