@@ -5,8 +5,9 @@ import { Input } from "../ui/input.jsx";
 import { Textarea } from "../ui/Textarea.jsx";
 import { Checkbox } from "../ui/checkbox.jsx";
 import { Select, SelectItem } from "../ui/Select.jsx";
+import { createNotice } from "../../services/noticeService.js";
 
-export default function TeacherNoticeForm() {
+export default function TeacherNoticeForm({ onSuccess }) {
   const [notice, setNotice] = useState({
     title: "",
     message: "",
@@ -16,10 +17,44 @@ export default function TeacherNoticeForm() {
     section: "",
     priority: "normal",
   });
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = () => {
-    console.log("Notice Sent:", notice);
-    alert("Notice sent successfully!");
+  const handleSubmit = async () => {
+    if (!notice.title || !notice.message || !notice.class || !notice.section) {
+      alert("Please fill all required fields");
+      return;
+    }
+
+    let audience = "all";
+    if (notice.toStudents && notice.toParents) audience = "all";
+    else if (notice.toStudents) audience = "students";
+    else if (notice.toParents) audience = "parents";
+    else {
+      alert("Please select at least one audience (Students or Parents)");
+      return;
+    }
+
+    const payload = {
+      title: notice.title,
+      message: notice.message,
+      type: notice.priority === "important" ? "emergency" : "announcement",
+      audience: audience,
+      targetClass: notice.class,
+      targetSection: notice.section
+    };
+
+    try {
+      setLoading(true);
+      await createNotice(payload);
+      alert("Notice sent successfully!");
+      setNotice({ ...notice, title: "", message: "" });
+      if (onSuccess) onSuccess();
+    } catch (error) {
+      console.error("Failed to send notice:", error);
+      alert("Failed to send notice");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -103,8 +138,8 @@ export default function TeacherNoticeForm() {
           <SelectItem value="important">Important</SelectItem>
         </Select>
 
-        <Button onClick={handleSubmit}   style={{borderRadius:"5px",border:"1px solid blue",width:"100px"}}>
-          Send Notice
+        <Button onClick={handleSubmit} disabled={loading} style={{ borderRadius: "5px", border: "1px solid blue", width: "100px" }}>
+          {loading ? "Sending..." : "Send Notice"}
         </Button>
       </CardContent>
     </Card>
