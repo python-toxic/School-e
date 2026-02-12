@@ -17,7 +17,7 @@ export default function ExamCard({ exams = [] }) {
         exams.slice(0, 3).map((e, i) => (
           <div key={i} className="flex justify-between">
             <span>{e.subject}</span>
-            <span className="text-xs font-medium text-blue-600">
+            <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-md">
               {e.date}
             </span>
           </div>

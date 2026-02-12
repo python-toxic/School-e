@@ -50,7 +50,7 @@ export default function StudentDashboard() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
-            Welcome back, {user?.identifier || "Student"}! 👋
+            Welcome back, {data.name || user?.identifier || "Student"}! 👋
           </h1>
           <p className="text-gray-500 mt-2 text-lg">
             Here's what's happening in your class today.

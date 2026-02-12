@@ -147,6 +147,7 @@ router.get('/student', protect, async (req, res) => {
         });
 
         res.json({
+            name: student.name,
             notices: formattedNotices,
             lectures: formattedLectures,
             exams: formattedExams,

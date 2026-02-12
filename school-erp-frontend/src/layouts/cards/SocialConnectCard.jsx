@@ -2,6 +2,7 @@
 import { Users } from "lucide-react";
 import CardShell from "./CardShell.jsx";
 import { Avatar, AvatarFallback } from "../../components/ui/avatar.jsx";
+import { cn } from "../../lib/utils";
 
 export default function SocialConnectCard({ people = [] }) {
   return (
