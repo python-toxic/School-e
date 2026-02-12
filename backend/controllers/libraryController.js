@@ -165,3 +165,63 @@ export const deleteBook = async (req, res) => {
     res.status(500).json({ message: "Server Error", error: error.message });
   }
 };
+// @desc    Get all transactions (Admin)
+// @route   GET /api/library/transactions
+export const getAllTransactions = async (req, res) => {
+    try {
+        const transactions = await LibraryTransaction.find()
+            .populate("student", "name rollNoClass class section")
+            .populate("book", "title author isbn availableCopies")
+            .sort({ createdAt: -1 });
+        res.json(transactions);
+    } catch (error) {
+        res.status(500).json({ message: "Server Error", error: error.message });
+    }
+};
+
+// @desc    Update transaction status (Issue/Return)
+// @route   PUT /api/library/transactions/:id
+export const updateTransactionStatus = async (req, res) => {
+    try {
+        const { status } = req.body;
+        const transaction = await LibraryTransaction.findById(req.params.id).populate("book");
+
+        if (!transaction) {
+            return res.status(404).json({ message: "Transaction not found" });
+        }
+
+        const book = await Book.findById(transaction.book._id);
+        if (!book) {
+             return res.status(404).json({ message: "Book record not found" });
+        }
+
+        // Handle Status Changes
+        if (status === "Issued" && transaction.status === "Pending") {
+            if (book.availableCopies < 1) {
+                return res.status(400).json({ message: "No copies available to issue" });
+            }
+            book.availableCopies -= 1;
+            await book.save();
+            transaction.issueDate = new Date(); // Reset issue date to actual issue time
+            transaction.dueDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days from now
+        } else if (status === "Returned" && (transaction.status === "Issued" || transaction.status === "Overdue")) {
+            book.availableCopies += 1;
+            await book.save();
+            transaction.returnDate = new Date();
+        } else if (status === "Rejected" && transaction.status === "Pending") {
+            // Just update status, no book count change
+        } else if (status === transaction.status) {
+            return res.json(transaction); // No change
+        } else {
+            // Invalid transition (e.g. Issued -> Pending)
+             return res.status(400).json({ message: `Invalid status transition from ${transaction.status} to ${status}` });
+        }
+
+        transaction.status = status;
+        const updatedTransaction = await transaction.save();
+        res.json(updatedTransaction);
+
+    } catch (error) {
+        res.status(500).json({ message: "Server Error", error: error.message });
+    }
+};

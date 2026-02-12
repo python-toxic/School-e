@@ -72,3 +72,27 @@ export const deleteBook = async (id) => {
 
   return await response.json();
 };
+
+export const getTransactions = async () => {
+    const response = await fetch("http://localhost:5000/api/library/transactions", {
+        headers: { ...getAuthHeader() }
+    });
+    if (!response.ok) throw new Error("Failed to fetch transactions");
+    return await response.json();
+};
+
+export const updateTransactionStatus = async (id, status) => {
+    const response = await fetch(`http://localhost:5000/api/library/transactions/${id}`, {
+        method: "PUT",
+        headers: { 
+            "Content-Type": "application/json",
+            ...getAuthHeader() 
+        },
+        body: JSON.stringify({ status })
+    });
+    if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.message || "Failed to update transaction");
+    }
+    return await response.json();
+};
