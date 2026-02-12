@@ -78,6 +78,53 @@ export const getAttendanceByStudent = async (req, res) => {
     }
 };
 
+// Get logged-in student's attendance with filters
+export const getStudentSelfAttendance = async (req, res) => {
+    try {
+        const student = await Student.findOne({ user: req.user._id });
+        if (!student) {
+            return res.status(404).json({ message: "Student profile not found" });
+        }
+
+        const { startDate, endDate } = req.query;
+        
+        let query = { student: student._id };
+
+        if (startDate && endDate) {
+            query.date = { 
+                $gte: new Date(startDate), 
+                $lte: new Date(endDate) 
+            };
+        } else if (startDate) {
+             query.date = { $gte: new Date(startDate) };
+        }
+
+        const attendanceRecords = await Attendance.find(query).sort({ date: -1 });
+
+        // Aggregate for Pie Chart
+        const statusCounts = attendanceRecords.reduce((acc, record) => {
+            const status = record.status.toLowerCase();
+            acc[status] = (acc[status] || 0) + 1;
+            return acc;
+        }, {});
+
+        const chartData = Object.keys(statusCounts).map(status => ({
+            name: status.charAt(0).toUpperCase() + status.slice(1),
+            value: statusCounts[status],
+            color: getColorForStatus(status)
+        }));
+
+        res.json({
+            stats: chartData,
+            records: attendanceRecords
+        });
+
+    } catch (error) {
+        console.error("Error fetching self attendance:", error);
+        res.status(500).json({ message: "Server Error", error: error.message });
+    }
+};
+
 const getColorForStatus = (status) => {
     const s = status.toLowerCase();
     switch (s) {
