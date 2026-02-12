@@ -4,7 +4,13 @@ import CardShell from "./CardShell";
 
 export default function ExamCard({ exams = [] }) {
   return (
-    <CardShell title="Examinations" icon={FileText}>
+    <CardShell
+      title="Examinations"
+      icon={FileText}
+      iconColor="text-amber-600"
+      iconBgColor="bg-amber-100"
+      headerColor="bg-amber-50/50"
+    >
       {exams.length === 0 ? (
         <p className="text-gray-500">No upcoming exams</p>
       ) : (

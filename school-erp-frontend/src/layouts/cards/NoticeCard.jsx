@@ -4,7 +4,13 @@ import CardShell from "./CardShell.jsx";
 
 export default function NoticeCard({ notices = [] }) {
   return (
-    <CardShell title="Notices" icon={Bell}>
+    <CardShell
+      title="Notices"
+      icon={Bell}
+      iconColor="text-indigo-600"
+      iconBgColor="bg-indigo-100"
+      headerColor="bg-indigo-50/50"
+    >
       {notices.length === 0 ? (
         <p className="text-gray-500">No new notices</p>
       ) : (

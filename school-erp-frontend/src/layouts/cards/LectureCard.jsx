@@ -4,7 +4,13 @@ import CardShell from "./CardShell.jsx";
 
 export default function LectureCard({ lectures = [] }) {
   return (
-    <CardShell title="Lectures" icon={Video}>
+    <CardShell
+      title="Lectures"
+      icon={Video}
+      iconColor="text-violet-600"
+      iconBgColor="bg-violet-100"
+      headerColor="bg-violet-50/50"
+    >
       {lectures.length === 0 ? (
         <p className="text-gray-500">No lectures today</p>
       ) : (

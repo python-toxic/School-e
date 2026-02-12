@@ -29,7 +29,7 @@ export default function Dashboard() {
 
   switch (user.role.toUpperCase()) {
     case "STUDENT":
-      return <StudentDashboard data={dashboardMock} />;
+      return <StudentDashboard />;
 
     case "PARENT":
       return <ParentDashboard data={dashboardMock} />;

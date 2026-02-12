@@ -5,7 +5,13 @@ import { Avatar, AvatarFallback } from "../../components/ui/avatar.jsx";
 
 export default function SocialConnectCard({ people = [] }) {
   return (
-    <CardShell title="Social Connect" icon={Users}>
+    <CardShell
+      title="Social Connect"
+      icon={Users}
+      iconColor="text-emerald-600"
+      iconBgColor="bg-emerald-100"
+      headerColor="bg-emerald-50/50"
+    >
       {people.length === 0 ? (
         <p className="text-gray-500">No updates</p>
       ) : (
@@ -17,9 +23,11 @@ export default function SocialConnectCard({ people = [] }) {
               </AvatarFallback>
             </Avatar>
             <div>
-              <p className="font-medium">{p.name}</p>
-              <p className="text-xs text-green-600">
-                🎉 Birthday {p.date}
+              <p className="font-medium text-gray-900">{p.name}</p>
+              <p className={cn("text-xs font-medium",
+                p.date.includes("Today") ? "text-pink-600" : "text-emerald-600"
+              )}>
+                🎉 {p.date.startsWith("Birthday") ? p.date : `Birthday ${p.date}`}
               </p>
             </div>
           </div>
