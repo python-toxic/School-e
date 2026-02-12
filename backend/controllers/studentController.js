@@ -1,6 +1,7 @@
 import Student from "../models/Students.js";
 import Parent from "../models/Parents.js";
 import User from "../models/User.js";
+import Fee from "../models/Fee.js";
 
 // ... getAllStudents, getStudentById ...
 
@@ -88,14 +89,29 @@ export const createStudent = async (req, res) => {
       parent: parentId, // Linked Parent
     });
 
-    // Optional: Add student to Parent's 'students' array if needed, 
-    // but usually we query students by parent ID.
-    // However, if Parent model has 'students' array, we should push it.
     if (parentId) {
         await Parent.findByIdAndUpdate(parentId, {
             $push: { students: newStudent._id }
         });
     }
+
+    // Auto-assign Fee based on Class works
+    const FEE_STRUCTURE = {
+        "1": 15000, "2": 15000, "3": 15000, "4": 15000, "5": 15000,
+        "6": 20000, "7": 20000, "8": 20000,
+        "9": 25000, "10": 30000,
+        "11": 35000, "12": 35000
+    };
+
+    const feeAmount = FEE_STRUCTURE[className] || 25000; // Default to 25000 if not found
+
+    await Fee.create({
+        student: newStudent._id,
+        title: `Annual Fee - Class ${className}`,
+        amount: feeAmount,
+        dueDate: new Date(new Date().getFullYear(), 3, 31), // Due by April 31st (approx) or adjusted date
+        status: "pending"
+    });
 
     res.status(201).json(newStudent);
   } catch (err) {

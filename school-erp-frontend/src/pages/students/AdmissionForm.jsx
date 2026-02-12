@@ -249,6 +249,21 @@ export default function AdmissionForm() {
               <SelectItem value="A">Section A</SelectItem>
               <SelectItem value="B">Section B</SelectItem>
             </Select>
+
+            {/* Display Fee Amount */}
+            {form.class && (
+              <div className="col-span-2 mt-2 p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-800 flex items-center gap-3">
+                <div className="p-2 bg-white rounded-full">
+                  <span className="text-xl">💰</span>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-wider text-blue-600">Annual Fee</p>
+                  <p className="text-xl font-bold">
+                    ₹{form.class === "10" ? "30,000" : form.class ? "25,000" : "-"}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
