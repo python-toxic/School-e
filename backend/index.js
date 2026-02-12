@@ -32,10 +32,6 @@ connectDB();
 app.use(cors());
 app.use(express.json());
 
-app.get("/", (req, res) => {
-    res.send("Welcome to School ERP System API");
-});
-
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/students", studentRoutes);

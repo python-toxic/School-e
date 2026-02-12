@@ -17,31 +17,44 @@ export default function StudentLibraryPage() {
 
   const fetchLibraryData = async () => {
     try {
+      setLoading(true);
       const userStr = localStorage.getItem("user");
       const token = userStr ? JSON.parse(userStr).token : null;
+
+      if (!token) {
+        toast.error("Please login to view library");
+        setLoading(false);
+        return;
+      }
+
       const config = { headers: { Authorization: `Bearer ${token}` } };
 
-      // Fetch books and issued books in parallel
-      const [booksRes, issuedRes] = await Promise.all([
-        axios.get(`http://localhost:5000/api/library/books?search=${search}`, config),
-        axios.get("http://localhost:5000/api/library/my-books", config)
-      ]);
+      try {
+        const booksRes = await axios.get(`http://localhost:5000/api/library/books?search=${search}`, config);
+        setBooks(booksRes.data);
+      } catch (err) {
+        console.error("Error fetching books:", err);
+        // If 401, token expired
+        if (err.response?.status === 401) toast.error("Session expired, please login again");
+      }
 
-      setBooks(booksRes.data);
-      // Map API response to Component format if needed, or update component
-      // Assuming component expects array of books.
-      // API returns transaction objects for issued books. Component might need book details.
-      // Let's modify component or map here.
-      setIssuedBooks(issuedRes.data.map(t => ({
-        ...t.book,
-        issueDate: t.issueDate,
-        dueDate: t.dueDate,
-        status: t.status,
-        transactionId: t._id
-      })));
+      try {
+        const issuedRes = await axios.get("http://localhost:5000/api/library/my-books", config);
+        setIssuedBooks(issuedRes.data.map(t => ({
+          ...t.book,
+          issueDate: t.issueDate,
+          dueDate: t.dueDate,
+          status: t.status,
+          transactionId: t._id
+        })));
+      } catch (err) {
+        console.error("Error fetching issued books:", err);
+        // Ignore 404 (student not found/no books), just set empty
+        setIssuedBooks([]);
+      }
 
     } catch (error) {
-      console.error("Error fetching library data:", error);
+      console.error("General library error:", error);
     } finally {
       setLoading(false);
     }

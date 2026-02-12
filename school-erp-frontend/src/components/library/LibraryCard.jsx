@@ -15,16 +15,15 @@ export default function BookCard({ book, onBorrow }) {
 
         <div className="flex justify-between items-center pt-2">
           <span
-            className={`text-sm font-medium ${
-              book.available ? "text-green-600" : "text-red-500"
-            }`}
+            className={`text-sm font-medium ${book.availableCopies > 0 ? "text-green-600" : "text-red-500"
+              }`}
           >
-            {book.available ? "Available" : "Not Available"}
+            {book.availableCopies > 0 ? `${book.availableCopies} Available` : "Out of Stock"}
           </span>
 
           <Button
             size="sm"
-            disabled={!book.available}
+            disabled={!book.availableCopies || book.availableCopies <= 0}
             onClick={() => onBorrow(book)}
           >
             Borrow

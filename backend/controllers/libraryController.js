@@ -8,6 +8,7 @@ import Student from "../models/Students.js";
 export const getBooks = async (req, res) => {
   try {
     const { search } = req.query;
+    console.log("Fetching books with search:", search); // Debug log
     let query = {};
     if (search) {
         query = {
@@ -18,8 +19,10 @@ export const getBooks = async (req, res) => {
         };
     }
     const books = await Book.find(query).sort({ title: 1 });
+    console.log(`Found ${books.length} books`); // Debug log
     res.json(books);
   } catch (error) {
+    console.error("Error in getBooks:", error); // Debug log
     res.status(500).json({ message: "Server Error", error: error.message });
   }
 };
