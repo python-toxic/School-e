@@ -9,16 +9,20 @@ export default function InventoryModal({
 }) {
   const isEdit = Boolean(initialData);
 
-  const [formData, setFormData] = useState({
+  const defaultState = {
     name: "",
-    category: "lab",
+    category: "stationery",
     quantity: 0,
     minQuantity: 1
-  });
+  };
+
+  const [formData, setFormData] = useState(defaultState);
 
   useEffect(() => {
     if (initialData) {
       setFormData(initialData);
+    } else {
+      setFormData(defaultState);
     }
   }, [initialData]);
 

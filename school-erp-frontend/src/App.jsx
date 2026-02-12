@@ -33,9 +33,12 @@ import CommunicationPage from "./pages/communication/CommunicationPage";
 // import Settings from "./pages/Settings/Settings";
 
 
+import { Toaster } from "react-hot-toast";
+
 export default function App() {
   return (
     <UserProvider>
+      <Toaster position="top-right" />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
@@ -46,31 +49,31 @@ export default function App() {
             <Route path="/dashboard" element={<Dashboard />} />
 
             {/* SIDEBAR ROUTES */}
-            <Route path="/academics" element={<Academics/>}/>
+            <Route path="/academics" element={<Academics />} />
             <Route path="/students" element={<Students />} />
-            <Route path="/examination" element={<Examination/>}/>
-            <Route path="/teacher/examinations/:examId/marks" element={<MarksEntryPage/>}/>
-            <Route path="homework" element={<Homewrok/>}/>
-            <Route path="/hostel" element={<Hostel/>}/>
-            <Route path="/inventory" element={<Inventory/>}/>
-            <Route path="/library" element={<Library/>}/>
-            <Route path="/transport" element={<Transport/>}/>
-            <Route path="/communication" element={<CommunicationPage/>}/>
+            <Route path="/examination" element={<Examination />} />
+            <Route path="/teacher/examinations/:examId/marks" element={<MarksEntryPage />} />
+            <Route path="homework" element={<Homewrok />} />
+            <Route path="/hostel" element={<Hostel />} />
+            <Route path="/inventory" element={<Inventory />} />
+            <Route path="/library" element={<Library />} />
+            <Route path="/transport" element={<Transport />} />
+            <Route path="/communication" element={<CommunicationPage />} />
 
             <Route path="/fees" element={<Fees />} />
             <Route path="/attendance" element={<Attendance />} />
-            <Route path="/admin/admission" element={<AdmissionForm/>}/>
-            <Route path="/hr" element={<HR/>}/>
+            <Route path="/admin/admission" element={<AdmissionForm />} />
+            <Route path="/hr" element={<HR />} />
             {/* <Route path="/settings" element={<Settings/>}/> */}
 
             {/* SUPER ADMIN ROUTES */}
             <Route path="/super-admin/schools" element={<Schools />} />
             <Route path="/super-admin/subscriptions" element={<Subscriptions />} />
             <Route path="/super-admin/security" element={<Security />} />
-            <Route path="/super-admin/auditlog" element={<AuditLog/>}/>
+            <Route path="/super-admin/auditlog" element={<AuditLog />} />
             {/* <Route path="/super-admin/setting" element={<Settings/>}/> */}
-            <Route path="/super-admin/sa-dashboard" element={<Overview/>}/>
-            <Route path="/super-admin/school-admins" element={<Admin/>}/>
+            <Route path="/super-admin/sa-dashboard" element={<Overview />} />
+            <Route path="/super-admin/school-admins" element={<Admin />} />
           </Route>
         </Routes>
       </BrowserRouter>
