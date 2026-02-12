@@ -1,4 +1,5 @@
-
+import { useState, useEffect } from 'react';
+import { getDashboardStats } from '../../services/dashboardService';
 import { StatsCard } from '../../components/ui/StatsCard.jsx';
 import { IncomeExpenseChart } from '../../components/ui/IncomeExpenseChart.jsx';
 import { AttendanceChart } from '../../components/ui/AttendanceChart.jsx';
@@ -14,12 +15,6 @@ import {
   Calendar
 } from 'lucide-react';
 
-
-
-
-
-
-
 const dashboardPieData = [
   { name: 'Present', value: 1245, color: '#10B981' },
   { name: 'Absent', value: 89, color: '#EF4444' },
@@ -27,8 +22,34 @@ const dashboardPieData = [
 ];
 
 export default function AdminDashboard() {
-  return (
+  const [stats, setStats] = useState({
+    totalStudents: 0,
+    totalStaff: 0,
+    totalFees: 0,
+    attendancePercentage: 0
+  });
+  const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const data = await getDashboardStats();
+        setStats(data);
+      } catch (error) {
+        console.error("Failed to fetch dashboard stats", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+  if (loading) {
+    return <div className="p-6">Loading dashboard data...</div>;
+  }
+
+  return (
     <div className="p-6 space-y-6">
 
       <div className="flex items-center justify-between">
@@ -38,7 +59,7 @@ export default function AdminDashboard() {
         </div>
         <div className="flex items-center gap-2 text-sm text-gray-600">
           <Calendar className="w-4 h-4" />
-          <span>January 3, 2026</span>
+          <span>{new Date().toLocaleDateString()}</span>
         </div>
       </div>
 
@@ -46,36 +67,36 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatsCard
           title="Total Students"
-          value="1,390"
-          change="12% from last month"
-          changeType="increase"
+          value={stats.totalStudents}
+          change="Updated just now"
+          changeType="neutral"
           icon={Users}
           iconColor="text-blue-600"
           iconBgColor="bg-blue-100"
         />
         <StatsCard
           title="Fees Collected"
-          value="$328,500"
-          change="8% from last month"
-          changeType="increase"
+          value={`$${stats.totalFees.toLocaleString()}`}
+          change="Updated just now"
+          changeType="neutral"
           icon={DollarSign}
           iconColor="text-green-600"
           iconBgColor="bg-green-100"
         />
         <StatsCard
           title="Total Staff"
-          value="142"
-          change="3 new this month"
-          changeType="increase"
+          value={stats.totalStaff}
+          change="Updated just now"
+          changeType="neutral"
           icon={GraduationCap}
           iconColor="text-purple-600"
           iconBgColor="bg-purple-100"
         />
         <StatsCard
           title="Today's Attendance"
-          value="89.6%"
-          change="2% from yesterday"
-          changeType="decrease"
+          value={`${stats.attendancePercentage}%`}
+          change="Based on today's records"
+          changeType="neutral"
           icon={UserCheck}
           iconColor="text-orange-600"
           iconBgColor="bg-orange-100"
