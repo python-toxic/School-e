@@ -2,6 +2,7 @@ import express from "express";
 import {
   getClassFeeStatus,
   getStudentFees,
+  getMyFees,
   addFee,
   updateFeeStatus,
 } from "../controllers/feeController.js";
@@ -11,6 +12,9 @@ const router = express.Router();
 
 // Get aggregated fee status for all students in a class
 router.get("/class/:classId/section/:sectionId", protect, admin, getClassFeeStatus);
+
+// Get fees for logged-in student
+router.get("/my-fees", protect, getMyFees);
 
 // Get detailed fees for a specific student
 router.get("/student/:studentId", protect, getStudentFees);

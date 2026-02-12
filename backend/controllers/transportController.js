@@ -1,4 +1,29 @@
 import Transport from "../models/Transport.js";
+import Student from "../models/Students.js";
+
+// @desc    Get transport details for logged-in student
+// @route   GET /api/transport/my-transport
+export const getMyTransport = async (req, res) => {
+  try {
+    const student = await Student.findOne({ user: req.user._id }).populate("transport");
+    
+    if (!student) {
+      return res.status(404).json({ message: "Student profile not found" });
+    }
+
+    if (!student.transport) {
+        return res.status(404).json({ message: "No transport assigned" });
+    }
+
+    res.json({
+        ...student.transport.toObject(),
+        studentStop: student.transportStop // Add student specific stop
+    });
+
+  } catch (error) {
+    res.status(500).json({ message: "Server Error", error: error.message });
+  }
+};
 
 // @desc    Get all transport items
 // @route   GET /api/transport

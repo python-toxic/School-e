@@ -84,6 +84,22 @@ export const getStudentFees = async (req, res) => {
   }
 };
 
+// @desc    Get fees for logged-in student
+// @route   GET /api/fees/my-fees
+export const getMyFees = async (req, res) => {
+    try {
+        const student = await Student.findOne({ user: req.user._id });
+        if (!student) {
+            return res.status(404).json({ message: "Student profile not found" });
+        }
+        
+        const fees = await Fee.find({ student: student._id }).sort({ dueDate: -1 });
+        res.json(fees);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 // @desc    Add a new fee record
 // @route   POST /api/fees
 export const addFee = async (req, res) => {

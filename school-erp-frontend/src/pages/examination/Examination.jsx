@@ -2,6 +2,7 @@ import { useUser } from "../../context/UserContext.jsx";
 import { Navigate } from "react-router-dom";
 import TeacherExaminationPage from "./TeacherExaminationPage.jsx";
 import AdminExamination from "./AdminExamination.jsx";
+import StudentExaminationPage from "./StudentExaminationPage.jsx";
 
 
 export default function Examination() {
@@ -16,6 +17,9 @@ export default function Examination() {
 
     case "ADMIN":
       return <AdminExamination />;
+
+    case "STUDENT":
+      return <StudentExaminationPage />;
 
     default:
       return <div>Unauthorized</div>;

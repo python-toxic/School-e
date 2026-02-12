@@ -19,6 +19,8 @@ import transportRoutes from "./routes/transportRoutes.js";
 import hostelRoutes from "./routes/hostelRoutes.js";
 import inventoryRoutes from "./routes/inventoryRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import homeworkRoutes from "./routes/homeworkRoutes.js";
+import markRoutes from "./routes/markRoutes.js";
 
 dotenv.config();
 
@@ -51,6 +53,8 @@ app.use("/api/transport", transportRoutes);
 app.use("/api/hostel", hostelRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/homework", homeworkRoutes);
+app.use("/api/marks", markRoutes);
 
 app.listen(PORT, () => {
     console.log(`Server Running on PORT ${PORT}`);

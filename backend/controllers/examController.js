@@ -1,4 +1,28 @@
 import ExamSchedule from "../models/ExamSchedule.js";
+import Student from "../models/Students.js";
+
+// ... existing code ...
+
+// @desc    Get exam schedule for logged-in student
+// @route   GET /api/exams/my-schedule
+export const getMyExamSchedule = async (req, res) => {
+    try {
+        const student = await Student.findOne({ user: req.user._id });
+        if (!student) {
+            return res.status(404).json({ message: "Student profile not found" });
+        }
+
+        const exams = await ExamSchedule.find({ 
+            class: student.class, 
+            section: student.section,
+            date: { $gte: new Date() } // Optional: only future exams? Or all. Let's show all for now or upcoming.
+        }).sort({ date: 1 });
+
+        res.json(exams);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
 
 // Get exam schedule for a specific class and section
 export const getExamSchedule = async (req, res) => {

@@ -63,6 +63,22 @@ const studentSchema = new mongoose.Schema(
       default: "active",
     },
 
+    // Hostel & Transport Links
+    hostel: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Hostel",
+    },
+    hostelRoom: {
+      type: String, 
+    },
+    transport: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Transport",
+    },
+    transportStop: {
+      type: String,
+    },
+
     name: {
       type: String,
       required: true, 

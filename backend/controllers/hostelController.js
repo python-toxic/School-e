@@ -1,4 +1,62 @@
 import Hostel from "../models/Hostel.js";
+import Student from "../models/Students.js";
+import HostelComplaint from "../models/HostelComplaint.js";
+
+// @desc    Get hostel details for logged-in student
+// @route   GET /api/hostel/my-hostel
+export const getMyHostel = async (req, res) => {
+    try {
+        const student = await Student.findOne({ user: req.user._id }).populate("hostel");
+        if (!student) return res.status(404).json({ message: "Student profile not found" });
+
+        if (!student.hostel) return res.status(404).json({ message: "No hostel assigned" });
+
+        res.json({
+            ...student.hostel.toObject(),
+            assignedRoom: student.hostelRoom
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Raise a hostel complaint
+// @route   POST /api/hostel/complaints
+export const raiseComplaint = async (req, res) => {
+    try {
+        const { type, description } = req.body;
+        const student = await Student.findOne({ user: req.user._id });
+        
+        if (!student || !student.hostel) {
+            return res.status(400).json({ message: "Not assigned to any hostel" });
+        }
+
+        const complaint = await HostelComplaint.create({
+            student: student._id,
+            hostel: student.hostel,
+            type,
+            description
+        });
+
+        res.status(201).json(complaint);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Get my complaints
+// @route   GET /api/hostel/complaints
+export const getMyComplaints = async (req, res) => {
+    try {
+        const student = await Student.findOne({ user: req.user._id });
+        if (!student) return res.status(404).json({ message: "Student not found" });
+
+        const complaints = await HostelComplaint.find({ student: student._id }).sort({ createdAt: -1 });
+        res.json(complaints);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
 
 // @desc    Get all hostels
 // @route   GET /api/hostel
@@ -11,6 +69,8 @@ export const getHostels = async (req, res) => {
     res.status(500).json({ message: "Server Error", error: error.message });
   }
 };
+
+// ... existing admin functions ...
 
 // @desc    Create a new hostel
 // @route   POST /api/hostel

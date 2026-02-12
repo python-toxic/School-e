@@ -6,19 +6,24 @@ import { useUser } from "../../context/UserContext.jsx";
 
 
 export default function Homework() {
-  const {user,loading}=useUser();
+  const { user, loading } = useUser();
 
 
-  switch(user.role){
+  if (loading) return <div>Loading...</div>;
+
+  switch (user?.role?.toUpperCase()) {
 
     case "TEACHER":
-      return <TeacherHomework/>;
+      return <TeacherHomework />;
 
     case "STUDENT":
-      return <StudentHomework/>;
+      return <StudentHomework />;
 
     case "PARENT":
-      return <ParentHomework/>
+      return <ParentHomework />;
+
+    default:
+      return <div>Unauthorized: {user?.role}</div>;
   }
-  
+
 }

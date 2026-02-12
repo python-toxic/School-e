@@ -1,13 +1,33 @@
-import { subjects, timetable } from "../../data/Student/academics.data.js";
+import axios from "axios";
 
-export const getSubjects = async () => {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(subjects), 500);
-  });
+const API_URL = "http://localhost:5000/api/homework";
+
+const getAuthToken = () => {
+  const userStr = localStorage.getItem("user");
+  const user = userStr ? JSON.parse(userStr) : null;
+  return user?.token;
 };
 
-export const getTimetable = async () => {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(timetable), 500);
-  });
+export const getStudentHomework = async () => {
+  const token = getAuthToken();
+  if (!token) throw new Error("No authentication token found");
+
+  const config = {
+    headers: { Authorization: `Bearer ${token}` },
+  };
+
+  const response = await axios.get(`${API_URL}/student`, config);
+  return response.data;
+};
+
+export const markHomeworkComplete = async (homeworkId) => {
+  const token = getAuthToken();
+  if (!token) throw new Error("No authentication token found");
+
+  const config = {
+    headers: { Authorization: `Bearer ${token}` },
+  };
+
+  const response = await axios.post(`${API_URL}/${homeworkId}/complete`, {}, config);
+  return response.data;
 };
