@@ -27,12 +27,8 @@ export default function AdminStudents() {
       setLoading(true);
       setError("");
       const response = await fetch(
-        `http://localhost:5000/api/students/class/${selectedClass}/section/${selectedSection}`,
-        {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
-        }
+        `/api/students/class/${selectedClass}/section/${selectedSection}`,
+        { credentials: 'include' }
       );
       if (!response.ok) {
         throw new Error("Failed to fetch students");

@@ -1,57 +1,16 @@
-const API_URL = "http://localhost:5000/api/notices";
-
-const getAuthHeader = () => {
-  const user = JSON.parse(localStorage.getItem("user"));
-  if (user && user.token) {
-    return { Authorization: `Bearer ${user.token}` };
-  } else {
-    return {};
-  }
-};
+import apiClient from "../lib/apiClient";
 
 export const createNotice = async (noticeData) => {
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...getAuthHeader(),
-    },
-    body: JSON.stringify(noticeData),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to create notice");
-  }
-
-  return await response.json();
+  const res = await apiClient.post(`/notices`, noticeData);
+  return res.data;
 };
 
 export const getNotices = async () => {
-    const response = await fetch(API_URL, {
-        method: 'GET',
-        headers: {
-            ...getAuthHeader()
-        }
-    });
-
-    if(!response.ok){
-        throw new Error('Failed to fetch notices')
-    }
-
-    return await response.json();
-}
+  const res = await apiClient.get(`/notices`);
+  return res.data;
+};
 
 export const deleteNotice = async (id) => {
-    const response = await fetch(`${API_URL}/${id}`, {
-        method: 'DELETE',
-        headers: {
-             ...getAuthHeader()
-        }
-    });
-
-    if(!response.ok){
-        throw new Error('Failed to delete notice')
-    }
-
-    return await response.json();
-}
+  const res = await apiClient.delete(`/notices/${id}`);
+  return res.data;
+};

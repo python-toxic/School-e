@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Select, SelectItem } from "../../components/ui/Select.jsx";
 import { useUser } from "../../context/UserContext.jsx";
 import { DollarSign, AlertCircle, CheckCircle, Clock } from "lucide-react";
+import apiClient from "../../lib/apiClient";
 
 export default function AdminFees() {
     const { user } = useUser();
@@ -25,19 +26,8 @@ export default function AdminFees() {
         try {
             setLoading(true);
             setError("");
-            const response = await fetch(
-                `http://localhost:5000/api/fees/class/${selectedClass}/section/${selectedSection}`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${user.token}`,
-                    },
-                }
-            );
-            if (!response.ok) {
-                throw new Error("Failed to fetch fee status");
-            }
-            const data = await response.json();
-            setStudents(data);
+            const res = await apiClient.get(`/fees/class/${selectedClass}/section/${selectedSection}`);
+            setStudents(res.data);
         } catch (err) {
             setError(err.message);
             setStudents([]);

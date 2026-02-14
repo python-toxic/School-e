@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useUser } from "../../context/UserContext.jsx";
 import { Select, SelectItem } from "../ui/Select.jsx";
 import { Loader2 } from "lucide-react";
+import apiClient from "../../lib/apiClient";
 
 export default function AdminAcademicsControls({ setTimetable }) {
   const { user } = useUser();
@@ -17,12 +18,8 @@ export default function AdminAcademicsControls({ setTimetable }) {
 
   const fetchOptions = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/classes", {
-        headers: { Authorization: `Bearer ${user.token}` },
-      });
-      if (res.ok) {
-        setOptions(await res.json());
-      }
+      const res = await apiClient.get(`/classes`);
+      setOptions(res.data || []);
     } catch (e) {
       console.error(e);
     }
@@ -32,13 +29,10 @@ export default function AdminAcademicsControls({ setTimetable }) {
     if (!selected) return;
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/timetable/class/${selected}`, {
-        headers: { Authorization: `Bearer ${user.token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setTimetable(data);
-      } else {
+      try {
+        const res = await apiClient.get(`/timetable/class/${selected}`);
+        setTimetable(res.data || []);
+      } catch (e) {
         setTimetable([]);
       }
     } catch (e) {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient from "../../lib/apiClient";
 import { toast } from "react-hot-toast";
 import { CreditCard, Download, CheckCircle, AlertTriangle, Clock } from "lucide-react";
 import { Badge } from "../../components/ui/badge";
@@ -14,12 +14,7 @@ export default function StudentFeesPage() {
 
     const fetchFees = async () => {
         try {
-            const userStr = localStorage.getItem("user");
-            const token = userStr ? JSON.parse(userStr).token : null;
-
-            const response = await axios.get("http://localhost:5000/api/fees/my-fees", {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await apiClient.get(`/fees/my-fees`);
             setFees(response.data);
         } catch (error) {
             console.error("Error fetching fees:", error);

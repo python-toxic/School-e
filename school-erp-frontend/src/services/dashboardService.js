@@ -1,35 +1,11 @@
-import axios from 'axios';
-
-const API_URL = 'http://localhost:5000/api/dashboard';
+import apiClient from '../lib/apiClient';
 
 export const getDashboardStats = async () => {
-  const userStr = localStorage.getItem('user');
-  const user = userStr ? JSON.parse(userStr) : null;
-  const token = user?.token;
-
-  if (!token) {
-    throw new Error("No authentication token found");
-  }
-
-  const config = {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  };
-  const response = await axios.get(`${API_URL}/stats`, config);
+  const response = await apiClient.get(`/dashboard/stats`);
   return response.data;
 };
 
 export const getStudentDashboardStats = async () => {
-  const userStr = localStorage.getItem('user');
-  const user = userStr ? JSON.parse(userStr) : null;
-  const token = user?.token;
-
-  if (!token) throw new Error("No authentication token found");
-
-  const config = {
-      headers: { Authorization: `Bearer ${token}` }
-  };
-  const response = await axios.get(`${API_URL}/student`, config);
+  const response = await apiClient.get(`/dashboard/student`);
   return response.data;
 };

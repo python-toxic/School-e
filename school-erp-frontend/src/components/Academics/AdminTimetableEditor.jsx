@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useUser } from "../../context/UserContext.jsx";
+import apiClient from "../../lib/apiClient";
 
 const PERIODS = [
   "09:00 - 09:45",
@@ -33,16 +34,12 @@ export default function AdminTimetableEditor() {
   const fetchOptions = async () => {
     try {
       // Classes
-      const resClasses = await fetch("http://localhost:5000/api/classes", {
-        headers: { Authorization: `Bearer ${user.token}` },
-      });
-      if (resClasses.ok) setClasses(await resClasses.json());
+      const resClasses = await apiClient.get(`/classes`);
+      if (resClasses) setClasses(resClasses.data || []);
 
       // Teachers
-      const resTeachers = await fetch("http://localhost:5000/api/teachers", {
-        headers: { Authorization: `Bearer ${user.token}` },
-      });
-      if (resTeachers.ok) setTeachers(await resTeachers.json());
+      const resTeachers = await apiClient.get(`/teachers`);
+      if (resTeachers) setTeachers(resTeachers.data || []);
 
       // Subjects
       setSubjects([
@@ -88,11 +85,9 @@ export default function AdminTimetableEditor() {
     const fetchTimetable = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`http://localhost:5000/api/timetable/class/${selectedClass}`, {
-          headers: { Authorization: `Bearer ${user.token}` },
-        });
-        if (res.ok) {
-          const data = await res.json();
+        const res = await apiClient.get(`/timetable/class/${selectedClass}`);
+        if (res && res.data) {
+          const data = res.data;
           // Merge fetched data into the existing initialMap structure
           const updatedMap = { ...initialMap };
 
@@ -138,23 +133,16 @@ export default function AdminTimetableEditor() {
     if (!selectedClass) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5000/api/timetable", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${user.token}`
-        },
-        body: JSON.stringify({
-          classId: selectedClass,
-          timetableData: timetable
-        })
+      const res = await apiClient.post(`/timetable`, {
+        classId: selectedClass,
+        timetableData: timetable
       });
 
-      if (res.ok) {
+      if (res && (res.status === 200 || res.status === 201)) {
         alert("Timetable saved successfully!");
       } else {
-        const err = await res.json();
-        alert("Failed to save: " + err.message);
+        const err = res?.data;
+        alert("Failed to save: " + (err?.message || "Unknown error"));
       }
     } catch (e) {
       console.error(e);

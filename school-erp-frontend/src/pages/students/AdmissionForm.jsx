@@ -49,11 +49,11 @@ export default function AdmissionForm() {
 
     try {
       // 1. Register User (Student)
-      const registerResponse = await fetch("http://localhost:5000/api/auth/register", {
+      const registerResponse = await fetch("/api/auth/register", {
         method: "POST",
+        credentials: 'include',
         headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${user.token}`
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           identifier: generatedStudentId,
@@ -68,15 +68,15 @@ export default function AdmissionForm() {
         throw new Error(registerData.message || "Failed to register user account");
       }
 
-      const userId = registerData._id;
+      const userId = registerData._id || registerData.user?.id || registerData.user?._id;
 
       // 2. Register Parent User (Auto-Registration)
       try {
-        const parentAuthResponse = await fetch("http://localhost:5000/api/auth/register", {
+        const parentAuthResponse = await fetch("/api/auth/register", {
           method: "POST",
+          credentials: 'include',
           headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${user.token}`
+            "Content-Type": "application/json"
           },
           body: JSON.stringify({
             identifier: form.parentPhone,
@@ -90,11 +90,11 @@ export default function AdmissionForm() {
       }
 
       // 3. Create Student Profile
-      const studentResponse = await fetch("http://localhost:5000/api/students", {
+      const studentResponse = await fetch("/api/students", {
         method: "POST",
+        credentials: 'include',
         headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${user.token}`
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           user: userId,

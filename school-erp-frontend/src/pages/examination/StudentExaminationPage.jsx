@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient from "../../lib/apiClient";
 import { toast } from "react-hot-toast";
 import { Calendar, Award, FileText, Clock } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../components/ui/tabs";
@@ -17,13 +17,9 @@ export default function StudentExaminationPage() {
     const fetchData = async () => {
         try {
             setLoading(true);
-            const userStr = localStorage.getItem("user");
-            const token = userStr ? JSON.parse(userStr).token : null;
-            const config = { headers: { Authorization: `Bearer ${token}` } };
-
             const [scheduleRes, marksRes] = await Promise.all([
-                axios.get("http://localhost:5000/api/exams/my-schedule", config),
-                axios.get("http://localhost:5000/api/marks/student", config)
+                apiClient.get(`/exams/my-schedule`),
+                apiClient.get(`/marks/student`)
             ]);
 
             setSchedule(scheduleRes.data);

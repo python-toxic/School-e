@@ -1,11 +1,9 @@
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/api/inventory";
+import apiClient from "../lib/apiClient";
 
 // Add Inventory Item
 export const addInventoryItem = async (inventoryData) => {
   try {
-    const response = await axios.post(`${API_URL}/add`, inventoryData);
+    const response = await apiClient.post(`/inventory/add`, inventoryData);
     return response.data;
   } catch (error) {
     throw error.response?.data || error.message;
@@ -15,7 +13,7 @@ export const addInventoryItem = async (inventoryData) => {
 // Get All Inventory Items
 export const getInventoryItems = async () => {
   try {
-    const response = await axios.get(`${API_URL}/all`);
+    const response = await apiClient.get(`/inventory/all`);
     return response.data;
   } catch (error) {
     throw error.response?.data || error.message;
@@ -25,7 +23,7 @@ export const getInventoryItems = async () => {
 // Update Inventory Item
 export const updateInventoryItem = async (id, updates) => {
   try {
-    const response = await axios.put(`${API_URL}/update/${id}`, updates);
+    const response = await apiClient.put(`/inventory/update/${id}`, updates);
     return response.data;
   } catch (error) {
     throw error.response?.data || error.message;
@@ -35,7 +33,7 @@ export const updateInventoryItem = async (id, updates) => {
 // Delete Inventory Item
 export const deleteInventoryItem = async (id) => {
   try {
-    const response = await axios.delete(`${API_URL}/delete/${id}`);
+    const response = await apiClient.delete(`/inventory/delete/${id}`);
     return response.data;
   } catch (error) {
     throw error.response?.data || error.message;

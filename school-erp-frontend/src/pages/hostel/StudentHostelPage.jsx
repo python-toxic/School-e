@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient from "../../lib/apiClient";
 import { toast } from "react-hot-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.jsx";
 import { Button } from "../../components/ui/button.jsx";
@@ -18,13 +18,9 @@ export default function StudentHostelPage() {
 
   const fetchHostelData = async () => {
     try {
-      const userStr = localStorage.getItem("user");
-      const token = userStr ? JSON.parse(userStr).token : null;
-      const config = { headers: { Authorization: `Bearer ${token}` } };
-
       const [hostelRes, complaintsRes] = await Promise.all([
-        axios.get("http://localhost:5000/api/hostel/my-hostel", config),
-        axios.get("http://localhost:5000/api/hostel/complaints", config)
+        apiClient.get(`/hostel/my-hostel`),
+        apiClient.get(`/hostel/complaints`)
       ]);
 
       setHostelData(hostelRes.data);
@@ -48,13 +44,7 @@ export default function StudentHostelPage() {
       return;
     }
     try {
-      const userStr = localStorage.getItem("user");
-      const token = userStr ? JSON.parse(userStr).token : null;
-
-      await axios.post("http://localhost:5000/api/hostel/complaints",
-        { type: complaintType, description },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await apiClient.post(`/hostel/complaints`, { type: complaintType, description });
 
       toast.success("Complaint submitted successfully!");
       setComplaintType("");

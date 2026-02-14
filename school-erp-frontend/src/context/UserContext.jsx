@@ -8,11 +8,25 @@ export const UserProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const storedUser = localStorage.getItem("user");
-        if (storedUser) {
-            setUser(JSON.parse(storedUser));
-        }
-        setLoading(false);
+        const loadUserFromServer = async () => {
+            try {
+                const res = await fetch(`/api/auth/me`, { credentials: 'include' });
+                if (res.ok) {
+                    const data = await res.json();
+                    setUser(data.user);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                } else {
+                    const storedUser = localStorage.getItem("user");
+                    if (storedUser) setUser(JSON.parse(storedUser));
+                }
+            } catch (e) {
+                const storedUser = localStorage.getItem("user");
+                if (storedUser) setUser(JSON.parse(storedUser));
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadUserFromServer();
     }, []);
 
 

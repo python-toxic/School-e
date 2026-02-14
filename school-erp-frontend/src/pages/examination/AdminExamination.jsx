@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient from "../../lib/apiClient";
 import { Select, SelectItem } from "../../components/ui/Select.jsx";
 import { useUser } from "../../context/UserContext.jsx";
 import { Loader2, Trash2, Clock, Calendar, Plus, Search } from "lucide-react";
@@ -33,9 +33,7 @@ export default function AdminExamination() {
 
   const fetchSubjects = async () => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/subjects/class/${selectedClass}`, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const res = await apiClient.get(`/subjects/class/${selectedClass}`);
       setSubjects(res.data);
     } catch (err) {
       console.error("Failed to fetch subjects", err);
@@ -54,12 +52,7 @@ export default function AdminExamination() {
     try {
       setLoading(true);
       setError("");
-      const response = await axios.get(
-        `http://localhost:5000/api/exams/class/${selectedClass}/section/${selectedSection}`,
-        {
-          headers: { Authorization: `Bearer ${user.token}` },
-        }
-      );
+      const response = await apiClient.get(`/exams/class/${selectedClass}/section/${selectedSection}`);
       setTimetable(response.data);
     } catch (err) {
       console.error("Failed to fetch exams", err);
@@ -100,10 +93,7 @@ export default function AdminExamination() {
         endTime,
       };
 
-      const res = await axios.post("http://localhost:5000/api/exams/add", newExam, {
-        headers: { Authorization: `Bearer ${user.token}` },
-      });
-
+      const res = await apiClient.post(`/exams/add`, newExam);
       setTimetable([...timetable, res.data]);
       setSubject("");
       setDate("");
@@ -118,9 +108,7 @@ export default function AdminExamination() {
   const handleDeleteExam = async (id) => {
     if (!window.confirm("Are you sure you want to delete this exam?")) return;
     try {
-      await axios.delete(`http://localhost:5000/api/exams/${id}`, {
-        headers: { Authorization: `Bearer ${user.token}` },
-      });
+      await apiClient.delete(`/exams/${id}`);
       setTimetable(timetable.filter((t) => t._id !== id));
     } catch (err) {
       console.error("Failed to delete exam", err);

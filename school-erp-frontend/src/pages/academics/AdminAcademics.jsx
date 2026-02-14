@@ -7,6 +7,7 @@ import AdminTimetableEditor from "../../components/Academics/AdminTimetableEdito
 import WeeklyTimetable from "../../components/Academics/WeeklyTimetable.jsx";
 import { useUser } from "../../context/UserContext.jsx";
 import { BookOpen, Calendar, Users, Plus, Check } from "lucide-react";
+import apiClient from "../../lib/apiClient";
 
 export default function AdminAcademics() {
   const { user } = useUser();
@@ -39,11 +40,8 @@ export default function AdminAcademics() {
 
   const fetchClasses = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/classes", {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      const data = await res.json();
-      setClasses(Array.isArray(data) ? data : []);
+      const res = await apiClient.get(`/classes`);
+      setClasses(Array.isArray(res.data) ? res.data : []);
     } catch (e) {
       console.error(e);
     }
@@ -51,11 +49,8 @@ export default function AdminAcademics() {
 
   const fetchTeachers = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/teachers", {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      const data = await res.json();
-      setTeachers(Array.isArray(data) ? data : []);
+      const res = await apiClient.get(`/teachers`);
+      setTeachers(Array.isArray(res.data) ? res.data : []);
     } catch (e) {
       console.error(e);
     }
@@ -65,15 +60,8 @@ export default function AdminAcademics() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5000/api/classes", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${user.token}`
-        },
-        body: JSON.stringify(newClass)
-      });
-      if (res.ok) {
+      const res = await apiClient.post(`/classes`, newClass);
+      if (res.status === 201 || res.status === 200) {
         setShowClassModal(false);
         fetchClasses();
         setNewClass({ name: "", section: "" });
@@ -89,15 +77,8 @@ export default function AdminAcademics() {
     if (!selectedClass || !assignTeacherId) return;
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/classes/${selectedClass._id}/teacher`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${user.token}`
-        },
-        body: JSON.stringify({ teacherId: assignTeacherId })
-      });
-      if (res.ok) {
+      const res = await apiClient.put(`/classes/${selectedClass._id}/teacher`, { teacherId: assignTeacherId });
+      if (res.status === 200) {
         setShowAssignModal(false);
         fetchClasses();
       }

@@ -5,6 +5,7 @@ import { Select, SelectItem } from "../../components/ui/Select.jsx";
 import { Card } from "../../components/ui/card.jsx";
 import { useUser } from "../../context/UserContext.jsx";
 import { UserCog, Users, Plus, Phone, Mail, Briefcase, Calendar as CalendarIcon } from "lucide-react";
+import apiClient from "../../lib/apiClient";
 
 export default function AdminHR() {
   const { user } = useUser();
@@ -36,12 +37,9 @@ export default function AdminHR() {
   const fetchEmployees = async () => {
     setLoading(true);
     try {
-      const endpoint = activeTab === "teachers" ? "/api/teachers" : "/api/staff";
-      const res = await fetch(`http://localhost:5000${endpoint}`, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      const data = await res.json();
-      setEmployees(Array.isArray(data) ? data : []);
+      const endpoint = activeTab === "teachers" ? "/teachers" : "/staff";
+      const res = await apiClient.get(endpoint);
+      setEmployees(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -64,63 +62,33 @@ export default function AdminHR() {
 
         // 1. Register User for Teacher
         // Using Employee ID as Identifier & Phone as Password
-        const authRes = await fetch("http://localhost:5000/api/auth/register", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${user.token}`
-          },
-          body: JSON.stringify({
-            identifier: generatedEmployeeId,
-            password: formData.phone,
-            role: "teacher"
-          })
+        const authRes = await apiClient.post(`/auth/register`, {
+          identifier: generatedEmployeeId,
+          password: formData.phone,
+          role: "teacher"
         });
 
-        if (!authRes.ok) {
-          const err = await authRes.json();
-          throw new Error(err.message || "Failed to create login account");
-        }
-
-        const authData = await authRes.json();
+        const authData = authRes.data;
 
         // 2. Create Teacher Profile
-        const profileRes = await fetch("http://localhost:5000/api/teachers", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${user.token}`
-          },
-          body: JSON.stringify({
-            user: authData._id,
-            name: formData.name,
-            phone: formData.phone,
-            email: formData.email,
-            designation: formData.designation,
-            department: formData.department,
-            employeeId: generatedEmployeeId,
-            address: formData.address,
-            dateOfJoining: formData.dateOfJoining || new Date()
-          })
+        await apiClient.post(`/teachers`, {
+          user: authData._id,
+          name: formData.name,
+          phone: formData.phone,
+          email: formData.email,
+          designation: formData.designation,
+          department: formData.department,
+          employeeId: generatedEmployeeId,
+          address: formData.address,
+          dateOfJoining: formData.dateOfJoining || new Date()
         });
-
-        if (!profileRes.ok) throw new Error("Failed to create teacher profile");
 
       } else {
         // Staff - No User Account
-        const res = await fetch("http://localhost:5000/api/staff", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${user.token}`
-          },
-          body: JSON.stringify({
-            ...formData,
-            employeeId: `STF-${Date.now().toString().slice(-4)}`
-          })
+        await apiClient.post(`/staff`, {
+          ...formData,
+          employeeId: `STF-${Date.now().toString().slice(-4)}`
         });
-
-        if (!res.ok) throw new Error("Failed to create staff profile");
       }
 
       setShowModal(false);

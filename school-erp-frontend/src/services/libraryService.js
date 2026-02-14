@@ -1,98 +1,31 @@
-const API_URL = "http://localhost:5000/api/library/books";
-
-const getAuthHeader = () => {
-  const user = JSON.parse(localStorage.getItem("user"));
-  if (user && user.token) {
-    return { Authorization: `Bearer ${user.token}` };
-  } else {
-    return {};
-  }
-};
+import apiClient from "../lib/apiClient";
 
 export const getBooks = async () => {
-  const response = await fetch(API_URL, {
-    method: "GET",
-    headers: {
-      ...getAuthHeader(),
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch books");
-  }
-
-  return await response.json();
+  const res = await apiClient.get(`/library/books`);
+  return res.data;
 };
 
 export const createBook = async (bookData) => {
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...getAuthHeader(),
-    },
-    body: JSON.stringify(bookData),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to create book");
-  }
-
-  return await response.json();
+  const res = await apiClient.post(`/library/books`, bookData);
+  return res.data;
 };
 
 export const updateBook = async (id, bookData) => {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      ...getAuthHeader(),
-    },
-    body: JSON.stringify(bookData),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to update book");
-  }
-
-  return await response.json();
+  const res = await apiClient.put(`/library/books/${id}`, bookData);
+  return res.data;
 };
 
 export const deleteBook = async (id) => {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: "DELETE",
-    headers: {
-      ...getAuthHeader(),
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to delete book");
-  }
-
-  return await response.json();
+  const res = await apiClient.delete(`/library/books/${id}`);
+  return res.data;
 };
 
 export const getTransactions = async () => {
-    const response = await fetch("http://localhost:5000/api/library/transactions", {
-        headers: { ...getAuthHeader() }
-    });
-    if (!response.ok) throw new Error("Failed to fetch transactions");
-    return await response.json();
+  const res = await apiClient.get(`/library/transactions`);
+  return res.data;
 };
 
 export const updateTransactionStatus = async (id, status) => {
-    const response = await fetch(`http://localhost:5000/api/library/transactions/${id}`, {
-        method: "PUT",
-        headers: { 
-            "Content-Type": "application/json",
-            ...getAuthHeader() 
-        },
-        body: JSON.stringify({ status })
-    });
-    if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.message || "Failed to update transaction");
-    }
-    return await response.json();
+  const res = await apiClient.put(`/library/transactions/${id}`, { status });
+  return res.data;
 };

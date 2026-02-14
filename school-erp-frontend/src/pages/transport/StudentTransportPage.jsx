@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient from "../../lib/apiClient";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.jsx";
 import { Bus, User, MapPin, Clock, AlertCircle } from "lucide-react";
 
@@ -14,11 +14,7 @@ export default function StudentTransportPage() {
 
   const fetchTransport = async () => {
     try {
-      const userStr = localStorage.getItem("user");
-      const token = userStr ? JSON.parse(userStr).token : null;
-      const config = { headers: { Authorization: `Bearer ${token}` } };
-
-      const response = await axios.get("http://localhost:5000/api/transport/my-transport", config);
+      const response = await apiClient.get(`/transport/my-transport`);
       setTransportData(response.data);
     } catch (err) {
       console.error("Error fetching transport:", err);

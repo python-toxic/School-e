@@ -40,40 +40,51 @@ export default function Login() {
 
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:5000/api/auth/login", {
+      const response = await fetch(`/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ identifier, password }), // Sending identifier
+        body: JSON.stringify({ identifier, password }),
+        credentials: 'include'
       });
 
-      const data = await response.json();
+      let data = {};
+      try {
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          data = await response.json();
+        } else {
+          const text = await response.text();
+          data = { message: text };
+        }
+      } catch (parseErr) {
+        data = { message: "Invalid server response" };
+      }
 
       if (!response.ok) {
         throw new Error(data.message || "Login failed");
       }
 
-
-
-      if (role.toLowerCase() !== data.role) {
-        setError(`This account is registered as ${data.role.toUpperCase()}, please select the correct role.`);
+      const returnedRole = data.user?.role || data.role;
+      if (role.toLowerCase() !== (returnedRole || '').toLowerCase()) {
+        setError(`This account is registered as ${returnedRole?.toUpperCase() || 'UNKNOWN'}, please select the correct role.`);
         setLoading(false);
         return;
       }
 
       const userData = {
         identifier: identifier,
-        role: data.role,
-        token: data.token,
-        isFirstLogin: data.isFirstLogin
+        role: returnedRole,
+        isFirstLogin: data.isFirstLogin || false,
+        id: data.user?._id || data.user?.id || data.id || null,
       };
 
+      // Persist only non-sensitive user metadata. Tokens/refresh should be httpOnly cookies.
       localStorage.setItem("user", JSON.stringify(userData));
       setUser(userData);
 
       navigate("/dashboard");
-
     } catch (err) {
       setError(err.message);
     } finally {
@@ -161,6 +172,8 @@ export default function Login() {
                 </Label>
                 <Input
                   type="text"
+                  id="identifier"
+                  autoComplete="username"
                   placeholder="Enter Student ID, Employee ID or Phone"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
@@ -175,6 +188,8 @@ export default function Login() {
                 </Label>
                 <Input
                   type="password"
+                  id="password"
+                  autoComplete="current-password"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient from "../../lib/apiClient";
 import { Select, SelectItem } from "../../components/ui/Select.jsx";
 import { AttendancePieChart } from "../../components/ui/AttendancePieChart.jsx";
 import { Loader2, X } from "lucide-react";
@@ -18,8 +18,7 @@ export default function AdminAttendance() {
   useEffect(() => {
     if (selectedClass && selectedSection) {
       setLoading(true);
-      // Assuming backend is on port 5000 and the route is /api/attendance/class/:classId/section/:sectionId
-      axios.get(`http://localhost:5000/api/attendance/class/${selectedClass}/section/${selectedSection}`)
+      apiClient.get(`/attendance/class/${selectedClass}/section/${selectedSection}`)
         .then((res) => {
           setAttendanceData(res.data);
           setLoading(false);
@@ -37,7 +36,7 @@ export default function AdminAttendance() {
   const handleViewDetails = (student) => {
     setSelectedStudent(student);
     setChartLoading(true);
-    axios.get(`http://localhost:5000/api/attendance/student/${student.id}`)
+    apiClient.get(`/attendance/student/${student.id}`)
       .then((res) => {
         setStudentChartData(res.data);
         setChartLoading(false);

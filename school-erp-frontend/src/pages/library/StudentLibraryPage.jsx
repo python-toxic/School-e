@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient from "../../lib/apiClient";
 import { toast } from "react-hot-toast";
 import BookCard from "../../components/library/LibraryCard.jsx";
 import LibrarySearch from "../../components/library/LibrarySearch.jsx";
@@ -18,28 +18,16 @@ export default function StudentLibraryPage() {
   const fetchLibraryData = async () => {
     try {
       setLoading(true);
-      const userStr = localStorage.getItem("user");
-      const token = userStr ? JSON.parse(userStr).token : null;
-
-      if (!token) {
-        toast.error("Please login to view library");
-        setLoading(false);
-        return;
-      }
-
-      const config = { headers: { Authorization: `Bearer ${token}` } };
-
       try {
-        const booksRes = await axios.get(`http://localhost:5000/api/library/books?search=${search}`, config);
+        const booksRes = await apiClient.get(`/library/books`, { params: { search } });
         setBooks(booksRes.data);
       } catch (err) {
         console.error("Error fetching books:", err);
-        // If 401, token expired
         if (err.response?.status === 401) toast.error("Session expired, please login again");
       }
 
       try {
-        const issuedRes = await axios.get("http://localhost:5000/api/library/my-books", config);
+        const issuedRes = await apiClient.get(`/library/my-books`);
         setIssuedBooks(issuedRes.data.map(t => ({
           ...t.book,
           issueDate: t.issueDate,
@@ -49,7 +37,6 @@ export default function StudentLibraryPage() {
         })));
       } catch (err) {
         console.error("Error fetching issued books:", err);
-        // Ignore 404 (student not found/no books), just set empty
         setIssuedBooks([]);
       }
 
@@ -62,13 +49,7 @@ export default function StudentLibraryPage() {
 
   const handleBorrow = async (book) => {
     try {
-      const userStr = localStorage.getItem("user");
-      const token = userStr ? JSON.parse(userStr).token : null;
-
-      await axios.post("http://localhost:5000/api/library/request",
-        { bookId: book._id },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await apiClient.post(`/library/request`, { bookId: book._id });
 
       toast.success(`Request sent for "${book.title}"`);
       fetchLibraryData(); // Refresh
