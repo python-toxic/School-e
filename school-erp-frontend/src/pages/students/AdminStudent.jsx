@@ -9,6 +9,7 @@ export default function AdminStudents() {
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
   const [students, setStudents] = useState([]);
+  const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -21,6 +22,22 @@ export default function AdminStudents() {
       setStudents([]);
     }
   }, [selectedClass, selectedSection]);
+
+  useEffect(() => {
+    // load classes from backend
+    const load = async () => {
+      try {
+        const res = await fetch('/api/classes', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        // data may be array of classes
+        setClasses(Array.isArray(data) ? data : (data && data.data ? data.data : []));
+      } catch (e) {
+        console.error('Failed to load classes', e);
+      }
+    };
+    load();
+  }, []);
 
   const fetchStudents = async () => {
     try {
@@ -64,16 +81,20 @@ export default function AdminStudents() {
           <div className="w-48">
             <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block ml-1">Class</label>
             <Select value={selectedClass} onValueChange={setSelectedClass}>
-              <SelectItem value="9">Class 9</SelectItem>
-              <SelectItem value="10">Class 10</SelectItem>
+              <SelectItem value="">Select class</SelectItem>
+              {Array.from(new Set(classes.map(c => c.name))).map((cn) => (
+                <SelectItem key={cn} value={cn}>{`Class ${cn}`}</SelectItem>
+              ))}
             </Select>
           </div>
 
           <div className="w-48">
             <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block ml-1">Section</label>
             <Select value={selectedSection} onValueChange={setSelectedSection}>
-              <SelectItem value="A">Section A</SelectItem>
-              <SelectItem value="B">Section B</SelectItem>
+              <SelectItem value="">Select section</SelectItem>
+              {Array.from(new Set(classes.filter(c => c.name === selectedClass).map(c => c.section))).map((sec) => (
+                <SelectItem key={sec} value={sec}>{`Section ${sec}`}</SelectItem>
+              ))}
             </Select>
           </div>
         </div>

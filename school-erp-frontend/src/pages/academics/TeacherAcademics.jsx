@@ -2,11 +2,16 @@ import { useEffect, useState } from "react";
 import { Select, SelectItem } from "../../components/ui/Select.jsx";
 import { useAcademicsService } from "../../hooks/useRoleServices.js";
 import WeeklyTimetable from "../../components/Academics/WeeklyTimetable.jsx";
+import { useUser } from "../../context/UserContext.jsx";
+import apiClient from "../../lib/apiClient";
 
 export default function TeacherAcademics() {
   const academicsService = useAcademicsService();
 
   const [timetable, setTimetable] = useState([]);
+  const { user } = useUser();
+  const [classes, setClasses] = useState([]);
+  const [selectedClassId, setSelectedClassId] = useState("");
 
   // Dropdown states
   const [view, setView] = useState("TIMETABLE");
@@ -14,8 +19,25 @@ export default function TeacherAcademics() {
   const [classFilter, setClassFilter] = useState("ALL");
 
   useEffect(() => {
-    academicsService.getTimetable().then(setTimetable);
-  }, []);
+    const load = async () => {
+      try {
+        // load classes assigned to this teacher and pick the first
+        const res = await apiClient.get('/classes');
+        const all = Array.isArray(res.data) ? res.data : (res.data && res.data.data ? res.data.data : []);
+        const my = all.filter(c => c.classTeacher && user && c.classTeacher.name === user.name);
+        setClasses(my);
+        if (my.length > 0) setSelectedClassId(my[0]._id);
+      } catch (e) {
+        console.error('Failed to load classes for teacher', e);
+      }
+    };
+    load();
+  }, [user]);
+
+  useEffect(() => {
+    if (!selectedClassId) return setTimetable([]);
+    academicsService.getTimetable(selectedClassId).then(setTimetable).catch(err => { console.error(err); setTimetable([]); });
+  }, [selectedClassId]);
 
   return (
     <div className="space-y-4">
@@ -48,11 +70,11 @@ export default function TeacherAcademics() {
 
         {/* Class Filter */}
         <div className="w-36">
-          <Select value={classFilter} onValueChange={setClassFilter}>
+          <Select value={selectedClassId || "ALL"} onValueChange={(val) => { setSelectedClassId(val === 'ALL' ? '' : val); }}>
             <SelectItem value="ALL">All Classes</SelectItem>
-            <SelectItem value="9A">Class 9 - A</SelectItem>
-            <SelectItem value="9B">Class 9 - B</SelectItem>
-            <SelectItem value="10A">Class 10 - A</SelectItem>
+            {classes.map(c => (
+              <SelectItem key={c._id} value={c._id}>{`Class ${c.name} - ${c.section}`}</SelectItem>
+            ))}
           </Select>
         </div>
       </div>

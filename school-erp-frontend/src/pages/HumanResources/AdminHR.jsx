@@ -15,6 +15,9 @@ export default function AdminHR() {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [showViewModal, setShowViewModal] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
+  const [createdCredentials, setCreatedCredentials] = useState(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -56,7 +59,7 @@ export default function AdminHR() {
     setLoading(true);
 
     try {
-      if (activeTab === "teachers") {
+        if (activeTab === "teachers") {
 
         const generatedEmployeeId = `TCH-${Date.now().toString().slice(-4)}`;
 
@@ -65,14 +68,16 @@ export default function AdminHR() {
         const authRes = await apiClient.post(`/auth/register`, {
           identifier: generatedEmployeeId,
           password: formData.phone,
-          role: "teacher"
+          role: "teacher",
+          skipLogin: true
         });
 
-        const authData = authRes.data;
+        const authData = authRes.data || {};
+        const newUserId = authData.id || (authData.user && authData.user.id);
 
         // 2. Create Teacher Profile
-        await apiClient.post(`/teachers`, {
-          user: authData._id,
+        const createRes = await apiClient.post(`/teachers`, {
+          user: newUserId,
           name: formData.name,
           phone: formData.phone,
           email: formData.email,
@@ -83,6 +88,9 @@ export default function AdminHR() {
           dateOfJoining: formData.dateOfJoining || new Date()
         });
 
+        // Save credentials to show to admin (password is phone by default)
+        setCreatedCredentials({ employeeId: generatedEmployeeId, password: formData.phone });
+
       } else {
         // Staff - No User Account
         await apiClient.post(`/staff`, {
@@ -92,6 +100,8 @@ export default function AdminHR() {
       }
 
       setShowModal(false);
+      // if we created creds, show view of created credentials
+      if (createdCredentials) setShowViewModal(true);
       fetchEmployees();
       // Reset Form
       setFormData({
@@ -209,7 +219,7 @@ export default function AdminHR() {
                       </span>
                     </td>
                     <td className="py-4 px-6 text-right">
-                      <button className="text-blue-600 hover:text-blue-800 font-medium text-sm">View</button>
+                      <button onClick={() => { setSelectedEmployee(emp); setShowViewModal(true); }} className="text-blue-600 hover:text-blue-800 font-medium text-sm">View</button>
                     </td>
                   </tr>
                 ))
@@ -295,6 +305,64 @@ export default function AdminHR() {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* View / Credentials Modal */}
+      {showViewModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in slide-in-from-bottom-4">
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+              <h2 className="text-xl font-bold text-gray-800">Teacher Details</h2>
+              <button onClick={() => { setShowViewModal(false); setSelectedEmployee(null); setCreatedCredentials(null); }} className="text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {selectedEmployee ? (
+                <div>
+                  <div className="font-semibold text-lg">{selectedEmployee.name}</div>
+                  <div className="text-sm text-gray-500">{selectedEmployee.employeeId || 'N/A'}</div>
+                  <div className="mt-3 text-sm text-gray-700">Department: {selectedEmployee.department || '-'}</div>
+                  <div className="text-sm text-gray-700">Designation: {selectedEmployee.designation || '-'}</div>
+                  <div className="text-sm text-gray-700">Phone: {selectedEmployee.phone || '-'}</div>
+                  <div className="text-sm text-gray-700">Email: {selectedEmployee.email || '-'}</div>
+
+                  <div className="mt-4 p-4 bg-gray-50 rounded">
+                    <div className="text-sm font-medium text-gray-700">Login Credentials</div>
+                    <div className="mt-2 text-sm text-gray-600">Login ID: <span className="font-medium">{selectedEmployee.employeeId || (selectedEmployee.user && (selectedEmployee.user.externalId || selectedEmployee.user.email))}</span></div>
+                    {createdCredentials && createdCredentials.employeeId === (selectedEmployee.employeeId) ? (
+                      <div className="mt-2 text-sm text-gray-600">Password: <span className="font-medium">{createdCredentials.password}</span></div>
+                    ) : (
+                      <div className="mt-2 flex items-center gap-3">
+                        <div className="text-sm text-gray-600">Password: <span className="italic text-xs text-gray-400">(hidden)</span></div>
+                        <button onClick={async () => {
+                          try {
+                            const res = await apiClient.post(`/teachers/${selectedEmployee._id}/reset-password`);
+                            if (res && res.data) {
+                              alert(`Credentials\nID: ${res.data.employeeId}\nPassword: ${res.data.password}`);
+                              fetchEmployees();
+                            }
+                          } catch (err) { alert('Failed to reset password'); }
+                        }} className="text-sm text-blue-600">Reset & Show</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : createdCredentials ? (
+                <div>
+                  <div className="font-semibold text-lg">New Teacher Created</div>
+                  <div className="mt-2 text-sm">ID: <span className="font-medium">{createdCredentials.employeeId}</span></div>
+                  <div className="mt-2 text-sm">Password: <span className="font-medium">{createdCredentials.password}</span></div>
+                </div>
+              ) : (
+                <div className="p-4 text-sm text-gray-500">No details available.</div>
+              )}
+
+              <div className="flex justify-end">
+                <Button variant="ghost" onClick={() => { setShowViewModal(false); setSelectedEmployee(null); setCreatedCredentials(null); }}>Close</Button>
+              </div>
+            </div>
           </div>
         </div>
       )}

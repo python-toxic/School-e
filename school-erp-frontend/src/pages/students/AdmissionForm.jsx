@@ -21,12 +21,31 @@ export default function AdmissionForm() {
     password: "", // New field for user registration
   });
 
+  const [classes, setClasses] = useState([]);
+  const [availableSections, setAvailableSections] = useState([]);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   // State for success modal
   const [showSuccess, setShowSuccess] = useState(false);
   const [credentials, setCredentials] = useState({ id: "", password: "" });
+
+  // load classes
+  useState(() => {
+    const load = async () => {
+      try {
+        const res = await fetch('/api/classes', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const cls = Array.isArray(data) ? data : (data && data.data ? data.data : []);
+        setClasses(cls);
+      } catch (e) {
+        console.error('Failed to load classes', e);
+      }
+    };
+    load();
+  }, []);
 
   const handleChange = (key, value) => {
     setForm({ ...form, [key]: value });
@@ -48,14 +67,20 @@ export default function AdmissionForm() {
     }
 
     try {
-      // 1. Register User (Student)
-      const registerResponse = await fetch("/api/auth/register", {
+      // 1. Create User (Student) via admin API so admin session is not overwritten
+      const createUserUrl = user?.role?.toLowerCase() === "admin" ? "/api/admin/users" : "/api/auth/register";
+      const registerResponse = await fetch(createUserUrl, {
         method: "POST",
         credentials: 'include',
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({
+        body: JSON.stringify(user?.role?.toLowerCase() === "admin" ? {
+          identifier: generatedStudentId,
+          password: generatedPassword,
+          role: "student",
+          name: form.studentName || generatedStudentId
+        } : {
           identifier: generatedStudentId,
           password: generatedPassword,
           role: "student"
@@ -68,17 +93,23 @@ export default function AdmissionForm() {
         throw new Error(registerData.message || "Failed to register user account");
       }
 
-      const userId = registerData._id || registerData.user?.id || registerData.user?._id;
+      const userId = registerData.id || registerData._id || registerData.user?.id || registerData.user?._id;
 
       // 2. Register Parent User (Auto-Registration)
       try {
-        const parentAuthResponse = await fetch("/api/auth/register", {
+        const parentCreateUrl = user?.role?.toLowerCase() === "admin" ? "/api/admin/users" : "/api/auth/register";
+        const parentAuthResponse = await fetch(parentCreateUrl, {
           method: "POST",
           credentials: 'include',
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({
+          body: JSON.stringify(user?.role?.toLowerCase() === "admin" ? {
+            identifier: form.parentPhone,
+            password: form.parentPhone,
+            role: "parent",
+            name: form.parentName || form.parentPhone
+          } : {
             identifier: form.parentPhone,
             password: form.parentPhone,
             role: "parent"
@@ -232,12 +263,19 @@ export default function AdmissionForm() {
           <div className="grid grid-cols-2 gap-4">
             <Select
               value={form.class}
-              onValueChange={(val) =>
-                handleChange("class", val)
-              }
+              onValueChange={(val) => {
+                handleChange("class", val);
+                // update sections
+                const secs = Array.from(new Set(classes.filter(c => c.name === val).map(c => c.section)));
+                setAvailableSections(secs);
+                // reset section
+                handleChange('section', '');
+              }}
             >
-              <SelectItem value="9">Class 9</SelectItem>
-              <SelectItem value="10">Class 10</SelectItem>
+              <SelectItem value="">Select class</SelectItem>
+              {Array.from(new Set(classes.map(c => c.name))).map((cn) => (
+                <SelectItem key={cn} value={cn}>{`Class ${cn}`}</SelectItem>
+              ))}
             </Select>
 
             <Select
@@ -246,8 +284,10 @@ export default function AdmissionForm() {
                 handleChange("section", val)
               }
             >
-              <SelectItem value="A">Section A</SelectItem>
-              <SelectItem value="B">Section B</SelectItem>
+              <SelectItem value="">Select section</SelectItem>
+              {availableSections.map((sec) => (
+                <SelectItem key={sec} value={sec}>{`Section ${sec}`}</SelectItem>
+              ))}
             </Select>
 
             {/* Display Fee Amount */}
