@@ -72,7 +72,7 @@ export default function WeeklyTimetable({ timetable, mode = "student" }) {
                   return (
                     <td key={idx} className="p-2 text-center border-r last:border-r-0">
                       {isFree ? (
-                        index === 4 ? (
+                        idx === 4 ? (
                           <div className="rounded-lg bg-orange-50 text-orange-400 py-3 text-xs font-medium border border-orange-100/50">
                             Lunch Break
                           </div>

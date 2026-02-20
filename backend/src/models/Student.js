@@ -36,4 +36,18 @@ const studentSchema = new mongoose.Schema({
   ]
 }, { timestamps: true });
 
+// Ensure every student has a unique externalId. If externalId is missing or null,
+// populate it from the document `_id` which is unique and available before save.
+studentSchema.pre('validate', function(next) {
+  try {
+    if (this.externalId === null) delete this.externalId;
+    if (!this.externalId) {
+      // `_id` is generated for new documents; use it as a stable unique externalId
+      this.externalId = this._id ? this._id.toString() : require('mongoose').Types.ObjectId().toString();
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 module.exports = mongoose.model('Student', studentSchema);

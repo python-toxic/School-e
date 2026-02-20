@@ -40,7 +40,7 @@ export function Sidebar({ activeItem = "dashboard", onItemClick }) {
             <div className="flex items-center gap-2 mt-0.5">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
               <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                {user.role} Panel
+                {user.role && user.role.toLowerCase() === 'teacher' ? (user.name || 'Teacher') : (user.role && user.role.toLowerCase().includes('admin') ? 'Admin' : (user.role || '').toUpperCase())}
               </p>
             </div>
           </div>

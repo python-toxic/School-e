@@ -9,7 +9,8 @@ const registerSchema = Joi.object({
   email: Joi.string().email().optional(),
   identifier: Joi.string().optional(),
   password: Joi.string().min(4).required(),
-  role: Joi.string().optional()
+  role: Joi.string().optional(),
+  skipLogin: Joi.boolean().optional()
 });
 
 const loginSchema = Joi.object({
@@ -32,7 +33,7 @@ exports.register = async (req, res) => {
   const { error, value } = registerSchema.validate(req.body);
   if (error) return res.status(400).json({ message: error.message });
 
-  const { name, email, password, identifier, role } = value;
+  const { name, email, password, identifier, role, skipLogin } = value;
   try {
     // Support registration via identifier (studentId/phone) or standard email registration
     if (identifier) {
@@ -42,6 +43,9 @@ exports.register = async (req, res) => {
         if (existing) return res.status(409).json({ message: 'Email already registered' });
         const hashed = await bcrypt.hash(password, 10);
         const user = await User.create({ name: name || identifier, email: identifier, password: hashed, role: role || 'student' });
+        if (skipLogin) {
+          return res.status(201).json({ id: user._id, name: user.name, email: user.email, role: user.role });
+        }
         const accessToken = generateAccessToken(user);
         const refreshToken = generateRefreshToken();
         user.refreshTokens.push({ token: refreshToken });
@@ -60,7 +64,7 @@ exports.register = async (req, res) => {
         };
         res.cookie('refreshToken', refreshToken, refreshCookieOptions);
         res.cookie('accessToken', accessToken, accessCookieOptions);
-        return res.json({ user: { id: user._id, name: user.name, email: user.email, role: user.role } });
+        return res.json({ accessToken, user: { id: user._id, name: user.name, email: user.email, role: user.role } });
       }
 
       // Non-email identifier: use externalId
@@ -68,6 +72,9 @@ exports.register = async (req, res) => {
       if (existing) return res.status(409).json({ message: 'Identifier already registered' });
       const hashed = await bcrypt.hash(password, 10);
       const user = await User.create({ name: name || identifier, externalId: identifier, password: hashed, role: role || 'student' });
+      if (skipLogin) {
+        return res.status(201).json({ id: user._id, name: user.name, externalId: user.externalId, role: user.role });
+      }
       const accessToken = generateAccessToken(user);
       const refreshToken = generateRefreshToken();
       user.refreshTokens.push({ token: refreshToken });
@@ -86,7 +93,7 @@ exports.register = async (req, res) => {
       };
       res.cookie('refreshToken', refreshToken, refreshCookieOptions);
       res.cookie('accessToken', accessToken, accessCookieOptions);
-      return res.json({ user: { id: user._id, name: user.name, externalId: user.externalId, role: user.role } });
+      return res.json({ accessToken, user: { id: user._id, name: user.name, externalId: user.externalId, role: user.role } });
     }
 
     // Fallback: email registration
@@ -95,6 +102,9 @@ exports.register = async (req, res) => {
 
     const hashed = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email, password: hashed });
+    if (skipLogin) {
+      return res.status(201).json({ id: user._id, name: user.name, email: user.email, role: user.role });
+    }
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken();
     user.refreshTokens.push({ token: refreshToken });
@@ -115,8 +125,8 @@ exports.register = async (req, res) => {
     };
     res.cookie('refreshToken', refreshToken, refreshCookieOptions);
     res.cookie('accessToken', accessToken, accessCookieOptions);
-    // return user metadata only; tokens are in httpOnly cookies
-    res.json({ user: { id: user._id, name: user.name, email: user.email, role: user.role } });
+    // return user metadata and access token; refresh token is in httpOnly cookie
+    res.json({ accessToken, user: { id: user._id, name: user.name, email: user.email, role: user.role } });
   } catch (err) {
     console.error('Register error:', err);
     res.status(500).json({ message: 'Server error' });
@@ -163,7 +173,7 @@ exports.login = async (req, res) => {
     };
     res.cookie('refreshToken', refreshToken, refreshCookieOptions);
     res.cookie('accessToken', accessToken, accessCookieOptions);
-    res.json({ user: { id: user._id, name: user.name, email: user.email, role: user.role } });
+    res.json({ accessToken, user: { id: user._id, name: user.name, email: user.email, role: user.role } });
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ message: 'Server error' });
@@ -193,7 +203,7 @@ exports.refresh = async (req, res) => {
     };
     res.cookie('accessToken', accessToken, accessCookieOptions);
     // optional: rotate refresh token (keep simple here)
-    res.json({ message: 'token refreshed' });
+    res.json({ accessToken, message: 'token refreshed' });
   } catch (err) {
     console.error('Refresh error:', err);
     res.status(500).json({ message: 'Server error' });
@@ -217,5 +227,7 @@ exports.logout = async (req, res) => {
 
 exports.me = async (req, res) => {
   const user = await User.findById(req.userId).select('-password -refreshTokens');
+  // return fresh response (avoid 304 caching for auth info)
+  res.set('Cache-Control', 'no-store');
   res.json({ user });
 };

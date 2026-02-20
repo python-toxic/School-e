@@ -25,11 +25,14 @@ export default function AdminAcademics() {
   // Modal State
   const [showClassModal, setShowClassModal] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
+  const [showFeesModal, setShowFeesModal] = useState(false);
+  const [showViewFeesModal, setShowViewFeesModal] = useState(false);
   const [selectedClass, setSelectedClass] = useState(null);
 
   // Forms
-  const [newClass, setNewClass] = useState({ name: "", section: "" });
+  const [newClass, setNewClass] = useState({ name: "", section: "", feeStructure: [{ title: 'Tuition', amount: 0 }] });
   const [assignTeacherId, setAssignTeacherId] = useState("");
+  const [editingFees, setEditingFees] = useState([{ title: 'Tuition', amount: 0 }]);
 
   useEffect(() => {
     if (activeTab === "classes") {
@@ -60,11 +63,41 @@ export default function AdminAcademics() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await apiClient.post(`/classes`, newClass);
+      // ensure amounts are numbers
+      const payload = { ...newClass, feeStructure: (newClass.feeStructure || []).map(f => ({ title: f.title, amount: Number(f.amount) })) };
+      const res = await apiClient.post(`/classes`, payload);
       if (res.status === 201 || res.status === 200) {
         setShowClassModal(false);
         fetchClasses();
-        setNewClass({ name: "", section: "" });
+        setNewClass({ name: "", section: "", feeStructure: [{ title: 'Tuition', amount: 0 }] });
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const openFeesModal = (cls) => {
+    setSelectedClass(cls);
+    setEditingFees(Array.isArray(cls.feeStructure) && cls.feeStructure.length ? cls.feeStructure.map(f => ({ title: f.title, amount: f.amount })) : [{ title: 'Tuition', amount: 0 }]);
+    setShowFeesModal(true);
+  };
+
+  const openViewFeesModal = (cls) => {
+    setSelectedClass(cls);
+    setShowViewFeesModal(true);
+  };
+
+  const handleUpdateFees = async () => {
+    if (!selectedClass) return;
+    setLoading(true);
+    try {
+      const payload = { feeStructure: editingFees.map(f => ({ title: f.title, amount: Number(f.amount) })) };
+      const res = await apiClient.put(`/classes/${selectedClass._id}/fees`, payload);
+      if (res.status === 200) {
+        setShowFeesModal(false);
+        fetchClasses();
       }
     } catch (e) {
       console.error(e);
@@ -183,11 +216,51 @@ export default function AdminAcademics() {
                       >
                         Assign Teacher
                       </Button>
+                      <Button
+                        variant="outline" size="sm"
+                        onClick={() => openFeesModal(cls)}
+                        className="ml-2 h-8 text-xs border-green-200 text-green-600 hover:bg-green-50"
+                      >
+                        Edit Fees
+                      </Button>
+                      <Button
+                        variant="ghost" size="sm"
+                        onClick={() => openViewFeesModal(cls)}
+                        className="ml-2 h-8 text-xs border-gray-200 text-gray-700 hover:bg-gray-50"
+                      >
+                        View Fees
+                      </Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW FEES MODAL (read-only) */}
+      {showViewFeesModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden p-6 space-y-4">
+            <h3 className="text-lg font-bold text-gray-800">Fees Structure for {selectedClass?.name} - {selectedClass?.section}</h3>
+            <div className="space-y-2">
+              {(selectedClass?.feeStructure || []).length === 0 ? (
+                <p className="text-sm text-gray-500">No fee structure defined for this class.</p>
+              ) : (
+                <ul className="divide-y divide-gray-100">
+                  {selectedClass.feeStructure.map((f, i) => (
+                    <li key={i} className="flex justify-between py-2">
+                      <span className="text-gray-700">{f.title}</span>
+                      <span className="font-medium text-gray-900">{Number(f.amount).toLocaleString()}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="flex justify-end">
+              <Button variant="ghost" onClick={() => setShowViewFeesModal(false)}>Close</Button>
+            </div>
           </div>
         </div>
       )}
@@ -238,11 +311,39 @@ export default function AdminAcademics() {
                   ))}
                 </Select>
               </div>
+              <div>
+                <label className="text-sm font-medium text-gray-700">Tuition Fee</label>
+                <Input type="number" value={newClass.feeStructure?.[0]?.amount || 0} onChange={(e) => setNewClass({ ...newClass, feeStructure: [{ title: 'Tuition', amount: e.target.value }] })} />
+              </div>
               <div className="flex justify-end gap-2 pt-4">
                 <Button type="button" variant="ghost" onClick={() => setShowClassModal(false)}>Cancel</Button>
                 <Button type="submit" disabled={loading}>Create</Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT FEES MODAL */}
+      {showFeesModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden p-6 space-y-4">
+            <h3 className="text-lg font-bold text-gray-800">Edit Fees for {selectedClass?.name} - {selectedClass?.section}</h3>
+            <div className="space-y-2">
+              {editingFees.map((f, idx) => (
+                <div key={idx} className="flex gap-2 items-center">
+                  <Input className="flex-1" value={f.title} onChange={(e) => setEditingFees(editingFees.map((it,i)=> i===idx?{...it,title:e.target.value}:it))} />
+                  <Input type="number" className="w-36" value={f.amount} onChange={(e) => setEditingFees(editingFees.map((it,i)=> i===idx?{...it,amount:e.target.value}:it))} />
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-between">
+              <Button variant="ghost" onClick={() => setShowFeesModal(false)}>Cancel</Button>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => setEditingFees([...editingFees, { title: 'Other', amount: 0 }])}>Add Row</Button>
+                <Button onClick={handleUpdateFees} disabled={loading}>{loading? 'Saving...':'Save Fees'}</Button>
+              </div>
+            </div>
           </div>
         </div>
       )}
